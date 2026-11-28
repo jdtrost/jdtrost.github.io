@@ -3,9 +3,224 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello World</title>
+  <title>Jonathan Trost · Workshop</title>
+  <meta name="description" content="Hands-on electronics and Arduino projects for young makers.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --ink: #1d2321;
+      --muted: #5c645f;
+      --line: #d8d2c4;
+      --card: #fffdf8;
+      --pcb: #1f6f4a;
+      --pcb-dark: #14492f;
+      --copper: #c8763a;
+      --blue: #2d5ea8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle, var(--line) 1px, transparent 1.4px) 0 0 / 22px 22px,
+        var(--bg);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: inherit; }
+    .wrap { width: min(960px, 100% - 2.5rem); margin-inline: auto; }
+
+    header { padding: 3.5rem 0 2rem; }
+    .tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--copper);
+      display: inline-flex; align-items: center; gap: .5rem;
+    }
+    .tag::before {
+      content: ""; width: 9px; height: 9px; border-radius: 50%;
+      background: #3fd47a; box-shadow: 0 0 0 3px rgba(63,212,122,.25);
+      animation: blink 2.4s infinite;
+    }
+    @keyframes blink { 50% { opacity: .35; } }
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      line-height: 1.05;
+      margin: .6rem 0 1rem;
+      letter-spacing: -.02em;
+    }
+    h1 span { color: var(--pcb); }
+    .lede { font-size: 1.15rem; color: var(--muted); max-width: 38rem; margin: 0; }
+
+    main { flex: 1; padding-bottom: 3rem; }
+    h2 {
+      font-family: "JetBrains Mono", monospace;
+      font-size: .85rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: var(--muted);
+      margin: 2rem 0 1rem;
+      display: flex; align-items: center; gap: .75rem;
+    }
+    h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .card {
+      position: relative;
+      display: flex; flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      text-decoration: none;
+      overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px -12px rgba(20,40,30,.35);
+      border-color: var(--pcb);
+      outline: none;
+    }
+    .art { height: 150px; display: grid; place-items: center; }
+    .art svg { width: 100%; height: 100%; }
+    .body { padding: 1.25rem 1.4rem 1.4rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+    .body h3 { margin: 0; font-size: 1.4rem; letter-spacing: -.01em; }
+    .body p { margin: 0; color: var(--muted); }
+    .meta {
+      margin-top: auto; padding-top: .9rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: "JetBrains Mono", monospace; font-size: .8rem;
+    }
+    .chips { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .chip { padding: .15rem .55rem; border-radius: 999px; background: #ece7db; color: var(--muted); }
+    .go { font-weight: 600; color: var(--pcb); white-space: nowrap; }
+    .card:hover .go { color: var(--copper); }
+
+    .about {
+      background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
+      padding: 1.25rem 1.4rem; color: var(--muted);
+    }
+    .about strong { color: var(--ink); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.25rem 0;
+      font-family: "JetBrains Mono", monospace; font-size: .8rem; color: var(--muted);
+    }
+    footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
+    footer a:hover { color: var(--pcb); border-color: var(--pcb); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tag::before { animation: none; }
+      .card { transition: none; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Hello World</h1>
+  <header class="wrap">
+    <div class="tag">Workshop is open</div>
+    <h1>Build it. Wire it.<br><span>Make it blink.</span></h1>
+    <p class="lede">Hands-on electronics and Arduino lessons for our young makers. Pick a project, grab your kit, and let's build something.</p>
+  </header>
+
+  <main class="wrap">
+    <h2>Projects</h2>
+    <div class="grid">
+
+      <a class="card" href="/maker-basics/">
+        <div class="art" style="background:#e9eef7">
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <!-- breadboard -->
+            <rect x="40" y="40" width="220" height="80" rx="8" fill="#fff" stroke="#c9d3e6" stroke-width="2"/>
+            <line x1="40" y1="80" x2="260" y2="80" stroke="#c9d3e6" stroke-width="3"/>
+            <g fill="#b8c4da">
+              <circle cx="60" cy="55" r="2.5"/><circle cx="75" cy="55" r="2.5"/><circle cx="90" cy="55" r="2.5"/><circle cx="105" cy="55" r="2.5"/><circle cx="120" cy="55" r="2.5"/><circle cx="135" cy="55" r="2.5"/><circle cx="150" cy="55" r="2.5"/><circle cx="165" cy="55" r="2.5"/><circle cx="180" cy="55" r="2.5"/><circle cx="195" cy="55" r="2.5"/><circle cx="210" cy="55" r="2.5"/><circle cx="225" cy="55" r="2.5"/><circle cx="240" cy="55" r="2.5"/>
+              <circle cx="60" cy="105" r="2.5"/><circle cx="75" cy="105" r="2.5"/><circle cx="90" cy="105" r="2.5"/><circle cx="105" cy="105" r="2.5"/><circle cx="120" cy="105" r="2.5"/><circle cx="135" cy="105" r="2.5"/><circle cx="150" cy="105" r="2.5"/><circle cx="165" cy="105" r="2.5"/><circle cx="180" cy="105" r="2.5"/><circle cx="195" cy="105" r="2.5"/><circle cx="210" cy="105" r="2.5"/><circle cx="225" cy="105" r="2.5"/><circle cx="240" cy="105" r="2.5"/>
+            </g>
+            <!-- resistor -->
+            <line x1="90" y1="55" x2="105" y2="55" stroke="#888" stroke-width="2"/>
+            <rect x="103" y="49" width="34" height="12" rx="5" fill="#e3c49a"/>
+            <rect x="110" y="49" width="3" height="12" fill="#8b4a1c"/><rect x="117" y="49" width="3" height="12" fill="#222"/><rect x="124" y="49" width="3" height="12" fill="#c33"/>
+            <line x1="137" y1="55" x2="150" y2="55" stroke="#888" stroke-width="2"/>
+            <!-- LED -->
+            <line x1="180" y1="105" x2="180" y2="70" stroke="#888" stroke-width="2"/>
+            <line x1="195" y1="105" x2="195" y2="70" stroke="#888" stroke-width="2"/>
+            <path d="M175 70 v-18 a12.5 12.5 0 0 1 25 0 v18 z" fill="#ff5a4e"/>
+            <circle cx="187.5" cy="50" r="22" fill="#ff5a4e" opacity=".18"/>
+            <!-- wire -->
+            <path d="M60 105 C60 135, 240 135, 240 105" fill="none" stroke="#2d5ea8" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="body">
+          <h3>Maker Basics</h3>
+          <p>Start here. Circuits, components, and the core ideas behind everything we build — volts, LEDs, resistors, and more.</p>
+          <div class="meta">
+            <div class="chips"><span class="chip">Beginner</span><span class="chip">Electronics</span></div>
+            <span class="go">Open →</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="card" href="/uno-workshop/">
+        <div class="art" style="background:#e4efe8">
+          <svg viewBox="0 0 300 150" aria-hidden="true">
+            <!-- UNO board -->
+            <rect x="55" y="25" width="190" height="100" rx="8" fill="#1f6f4a"/>
+            <rect x="55" y="25" width="190" height="100" rx="8" fill="none" stroke="#14492f" stroke-width="2"/>
+            <!-- header pins -->
+            <rect x="95" y="31" width="140" height="10" rx="2" fill="#1a1a1a"/>
+            <rect x="120" y="109" width="110" height="10" rx="2" fill="#1a1a1a"/>
+            <g fill="#d9b25a">
+              <rect x="99" y="34" width="4" height="4"/><rect x="109" y="34" width="4" height="4"/><rect x="119" y="34" width="4" height="4"/><rect x="129" y="34" width="4" height="4"/><rect x="139" y="34" width="4" height="4"/><rect x="149" y="34" width="4" height="4"/><rect x="159" y="34" width="4" height="4"/><rect x="169" y="34" width="4" height="4"/><rect x="179" y="34" width="4" height="4"/><rect x="189" y="34" width="4" height="4"/><rect x="199" y="34" width="4" height="4"/><rect x="209" y="34" width="4" height="4"/><rect x="219" y="34" width="4" height="4"/>
+            </g>
+            <!-- USB + barrel -->
+            <rect x="40" y="45" width="32" height="24" rx="2" fill="#bfc4c8"/>
+            <rect x="42" y="88" width="26" height="22" rx="3" fill="#2a2a2a"/>
+            <!-- chip -->
+            <rect x="140" y="62" width="80" height="22" rx="2" fill="#1a1a1a"/>
+            <text x="180" y="77" fill="#7c8a83" font-family="monospace" font-size="9" text-anchor="middle">ATmega328P</text>
+            <!-- traces -->
+            <path d="M80 60 H120 V73 H140" fill="none" stroke="#c8763a" stroke-width="2" opacity=".8"/>
+            <path d="M80 95 H130 V84" fill="none" stroke="#c8763a" stroke-width="2" opacity=".8"/>
+            <!-- LED -->
+            <circle cx="100" cy="52" r="3.5" fill="#3fd47a"/>
+            <circle cx="100" cy="52" r="9" fill="#3fd47a" opacity=".25"/>
+          </svg>
+        </div>
+        <div class="body">
+          <h3>UNO Workshop</h3>
+          <p>Every project in the ELEGOO UNO R3 kit, step by step. Wire it up, upload the code, and see what it does.</p>
+          <div class="meta">
+            <div class="chips"><span class="chip">Arduino</span><span class="chip">Projects</span></div>
+            <span class="go">Open →</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+
+    <h2>About</h2>
+    <div class="about">
+      <strong>Hi, I'm Jonathan.</strong> This is where I put the courses and builds I make with my kids — starting with the basics and working up to robots, sensors, and whatever we dream up next.
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="yr">2026</span> Jonathan Trost</span>
+      <span><a href="https://github.com/jdtrost">GitHub</a></span>
+    </div>
+  </footer>
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
 </body>
 </html>
