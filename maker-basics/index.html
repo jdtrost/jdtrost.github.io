@@ -145,10 +145,33 @@ select{font:16px Lexend,sans-serif;min-height:44px;padding:6px 10px;border-radiu
 @media(max-width:600px){.band{padding:20px 12px}.sim{padding:12px;border-radius:16px}.lesson section{margin-bottom:28px}.bbfig{max-width:none}.tool{padding:6px 8px;font-size:14px}.tool svg{width:32px}.mhead{padding:18px 14px}.crumbs .pill{font-size:13px;padding:4px 10px}.jump{padding:0 6px}.big-btn{width:100%}h3{font-size:19px}.unit{grid-template-columns:minmax(0,1fr)}.chips::before{display:none}.barrow{grid-template-columns:minmax(0,1fr) 80px}.barrow .track{grid-column:1/-1;order:3}body{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+/* v4 section visuals */
+.vis{margin:16px 0 18px;background:var(--pic);border-radius:18px;padding:14px 14px 10px}
+.vis svg{width:100%;height:auto;max-height:300px;display:block;margin:0 auto}
+.vis figcaption{font-size:14px;color:var(--soft);text-align:center;margin-top:8px;line-height:1.4}
+.vrow,.vsteps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.vbtn{min-height:40px;padding:6px 12px;font-size:15px;border-width:2px}
+.vbtn.on{background:var(--ink);color:var(--bg)}
+.vout{text-align:center;margin:10px 0 0}
+.vsl{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin-top:10px;font:600 15px Fredoka,sans-serif}
+.vsl input{width:100%;accent-color:var(--blue);height:28px}.vsl b{text-align:right}
+.vq p{margin:12px 0 0;text-align:center}.vpick,.vcard{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;text-align:center}
+.vcard p{margin:6px 0}.vcard .nx{margin-top:6px}
+@media(max-width:600px){.vis{padding:10px 8px 8px;border-radius:14px}.vsl{grid-template-columns:84px 1fr 58px;font-size:14px}.vbtn{font-size:14px;padding:6px 10px}}
+
+/* google sign-in */
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}.acct:empty{display:none}
+.crumbs .acct{margin:0}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:999px;font:500 15px Lexend,system-ui,sans-serif;padding:8px 18px}
+.acctmsg{font-size:14px;opacity:.85}
+.linkbtn{min-height:36px;padding:4px 10px;font-size:14px;background:transparent;color:inherit;border:1px solid currentColor;border-radius:999px;opacity:.85}
+.mhead .acctmsg{color:var(--soft)}
+
 </style>
 </head>
 <body>
 <main id="app"></main>
+<script src="firebase-config.js"></script><script src="cloud.js"></script>
 <script>
 {
 /* ---------- circuit solver (nodal analysis) ---------- */
@@ -669,6 +692,551 @@ games.diagram=(el,win)=>{const B={soil:["Soil sensor",20,20],btn:["Button",20,11
   if(ok)win(false)};
  draw()};
 
+/* ---------- section visuals (one per lesson section) ---------- */
+const FG=(svg,cap,vb="0 0 400 200")=>`<figure class="vis"><svg viewBox="${vb}" role="img" aria-label="${cap}">${svg}</svg><figcaption>${cap}</figcaption></figure>`;
+const FI=(name,inner,cap)=>`<figure class="vis vi" data-vi="${name}">${inner}<figcaption>${cap}</figcaption></figure>`;
+const TX=(x,y,t,o="")=>`<text x="${x}" y="${y}" ${o} font-family="Fredoka,sans-serif" font-size="14" fill="currentColor">${t}</text>`;
+const TC=(x,y,t,o="")=>TX(x,y,t,`text-anchor="middle" ${o}`);
+const C={r:"#e0372b",b:"#2563d9",y:"#f2b705",g:"#1f9d55",p:"#8a3fd1",o:"#f28c18",gr:"#7a8796"};
+const BATV=(x,y,h=70)=>`<rect x="${x-16}" y="${y}" width="32" height="${h}" rx="6" fill="${C.b}"/><rect x="${x-7}" y="${y-7}" width="14" height="8" rx="2" fill="${C.b}"/>${TC(x,y+22,"+",'fill="#fff" font-size="20"')}${TC(x,y+h-10,"−",'fill="#fff" font-size="20"')}`;
+const BULB=(cx,cy,cls="")=>`<g class="${cls}"><circle class="glow" cx="${cx}" cy="${cy}" r="30" fill="${C.y}" opacity="0"/><circle class="glass" cx="${cx}" cy="${cy}" r="17" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M${cx-7} ${cy+4} l4 -8 l3 8 l3 -8 l4 8" fill="none" stroke="currentColor" stroke-width="2"/></g>`;
+const DOTS=(path,n,dur,col=C.r,cls="")=>`<g class="${cls}">${[...Array(n)].map((_,i)=>`<circle r="4.5" fill="${col}"><animateMotion dur="${dur}s" begin="-${(i*dur/n).toFixed(2)}s" repeatCount="indefinite" path="${path}"/></circle>`).join("")}</g>`;
+const ARW=(x1,y1,x2,y2,col="currentColor",w=3)=>{const a=Math.atan2(y2-y1,x2-x1),s=9;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2} ${y2} L${(x2-s*Math.cos(a-.5)).toFixed(1)} ${(y2-s*Math.sin(a-.5)).toFixed(1)} L${(x2-s*Math.cos(a+.5)).toFixed(1)} ${(y2-s*Math.sin(a+.5)).toFixed(1)}Z" fill="${col}"/>`};
+const BOX=(x,y,w,h,col,t,t2="",o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${col}" ${o}/>${TC(x+w/2,y+h/2+(t2?-3:5),t,'fill="#fff" font-weight="600"')}${t2?TC(x+w/2,y+h/2+14,t2,'fill="#fff" font-size="12"'):""}`;
+const CARD=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>`;
+const BTNS=(list,cls="vbtn")=>`<div class="vrow">${list.map((b,i)=>`<button class="${cls}" data-k="${i}">${b}</button>`).join("")}</div>`;
+const SL=(id,lab,min,max,val,step=1)=>`<label class="vsl"><span>${lab}</span><input type="range" data-s="${id}" min="${min}" max="${max}" value="${val}" step="${step}"><b data-o="${id}"></b></label>`;
+const VI={};
+const q=(el,s)=>el.querySelector(s),qa=(el,s)=>[...el.querySelectorAll(s)];
+const vLit=(g,on)=>{q(g,".glow").setAttribute("opacity",on?".55":"0");q(g,".glass").setAttribute("fill",on?C.y:"var(--card)")};
+const sine=(x0,y0,w,amp,cycles,steps=120)=>{let d="";for(let k=0;k<=steps;k++){const x=x0+w*k/steps,y=y0-amp*Math.sin(2*Math.PI*cycles*k/steps);d+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}return d};
+
+const VIS=[
+/* ===== 1 What is electricity? ===== */
+[
+()=>FG(`<g transform="translate(105 102)">
+${[0,60,-60].map(r=>`<ellipse rx="82" ry="28" transform="rotate(${r})" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>`).join("")}
+${[[-6,-6,1],[6,-5,0],[-5,6,0],[7,6,1],[0,0,1]].map(([x,y,p])=>`<circle cx="${x}" cy="${y}" r="9" fill="${p?C.r:C.gr}"/>${p?TC(x,y+5,"+",'fill="#fff" font-size="13"'):""}`).join("")}
+${[0,60,-60].map((r,i)=>`<g transform="rotate(${r})"><circle r="7" fill="${C.b}"><animateMotion dur="${2.4+i*.5}s" repeatCount="indefinite" path="M82 0 A82 28 0 1 1 -82 0 A82 28 0 1 1 82 0"/></circle></g>`).join("")}</g>
+${TX(18,22,"nucleus: protons (+)",'font-size="13"')}${TX(18,192,"electrons (−) zoom around",'font-size="13"')}
+<line x1="215" y1="10" x2="215" y2="190" stroke="var(--line)" stroke-width="2"/>
+<circle cx="265" cy="60" r="16" fill="${C.r}"><animate attributeName="cx" values="255;285;255" dur="2s" repeatCount="indefinite"/></circle>
+<circle cx="355" cy="60" r="16" fill="${C.b}"><animate attributeName="cx" values="365;335;365" dur="2s" repeatCount="indefinite"/></circle>
+${TX(296,36,"pull",'font-weight="600"')}${TX(228,98,"opposites attract",'font-size="13"')}
+<circle cx="285" cy="145" r="16" fill="${C.b}"><animate attributeName="cx" values="295;265;295" dur="2s" repeatCount="indefinite"/></circle>
+<circle cx="335" cy="145" r="16" fill="${C.b}"><animate attributeName="cx" values="325;355;325" dur="2s" repeatCount="indefinite"/></circle>
+${TX(292,122,"push",'font-weight="600"')}${TX(228,186,"matching charges repel",'font-size="13"')}`,"An atom: protons in the middle, electrons zooming around. Opposite charges pull, matching charges push."),
+
+()=>FI("cond",`<svg viewBox="0 0 400 190" role="img" aria-label="Conductor tester: a battery, a bulb and a gap to test materials">
+${BATV(60,60)}<path d="M60 53 V30 H250 V75" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 130 V165 H330 V100 M250 105 V140 H280" fill="none" stroke="currentColor" stroke-width="3"/>
+${BULB(250,90,"b")}<path d="M280 140 H300" stroke="currentColor" stroke-width="3"/><circle cx="280" cy="140" r="4" fill="currentColor"/><circle cx="300" cy="140" r="4" fill="currentColor"/><path d="M300 140 H330 V100" fill="none" stroke="currentColor" stroke-width="3"/>
+<g class="mat"><rect x="270" y="128" width="40" height="24" rx="5" fill="none"/></g>
+${DOTS("M60 53 V30 H250 V75 M250 105 V140 H330 V165 H60 V130",8,4,C.r,"flow")}
+${TX(100,95,"test gap →",'font-size="13"')}<text class="res" x="200" y="186" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="600" fill="currentColor">Tap a material to test it</text></svg>
+${BTNS(["Copper","Aluminum foil","Gold ring","Salt water","Plastic","Rubber","Glass","Dry wood"])}`,"Try it: which materials let current through?"),
+
+()=>FG(`<defs><clipPath id="tube1"><rect x="62" y="78" width="276" height="44"/></clipPath></defs>
+<rect x="58" y="74" width="284" height="52" rx="10" fill="none" stroke="currentColor" stroke-width="3"/>
+<g clip-path="url(#tube1)"><g>${[...Array(14)].map((_,k)=>`<circle cx="${50+k*24}" cy="100" r="11" fill="${k%3?C.b:"#5aa9f0"}"/>`).join("")}<animateTransform attributeName="transform" type="translate" from="0 0" to="24 0" dur="1.2s" repeatCount="indefinite"/></g></g>
+${ARW(10,100,48,100,C.r,4)}${TX(4,62,"push one in…",'font-weight="600"')}${ARW(352,100,392,100,C.r,4)}${TX(262,62,"…one pops out!",'font-weight="600"')}
+${TC(200,160,"Each marble only moves a little,")}${TC(200,180,"but the push reaches the far end right away.")}`,"A wire is like a tube packed with marbles: push one in and one comes out the other end instantly."),
+
+()=>FI("loop",`<svg viewBox="0 0 400 200" role="img" aria-label="A circuit with a battery, wires, a bulb and a switch">
+<path d="M70 58 V35 H320 V80 M320 120 V165 H235 M185 165 H70 V128" fill="none" stroke="currentColor" stroke-width="3"/>
+${BATV(70,58)}${BULB(320,100,"b")}
+<circle cx="185" cy="165" r="5" fill="currentColor"/><circle cx="235" cy="165" r="5" fill="currentColor"/>
+<line class="lever" x1="185" y1="165" x2="228" y2="138" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+<rect class="hit" x="170" y="120" width="80" height="60" fill="transparent" style="cursor:pointer"/>
+${DOTS("M70 58 V35 H320 V165 H70 Z",10,5,C.r,"flow")}
+<rect x="96" y="76" width="70" height="22" rx="11" fill="${C.b}"/>${TC(131,92,"source",'fill="#fff" font-size="13"')}
+<rect x="250" y="12" width="56" height="22" rx="11" fill="${C.gr}"/>${TC(278,28,"path",'fill="#fff" font-size="13"')}
+<rect x="232" y="88" width="52" height="22" rx="11" fill="${C.o}"/>${TC(258,104,"load",'fill="#fff" font-size="13"')}
+<rect x="172" y="178" width="76" height="22" rx="11" fill="${C.g}"/>${TC(210,194,"control",'fill="#fff" font-size="13"')}</svg>
+${BTNS(["Flip the switch"])}<p class="vout small" aria-live="polite">The switch is open, so there's a gap. No current flows.</p>`,"Every circuit: a source, a path, a load and often a control. Tap the switch!"),
+
+()=>FG(`${TX(14,24,"Conventional current: + to −  (what diagrams show)",'font-weight="600" font-size="13"')}
+<rect x="14" y="40" width="40" height="34" rx="6" fill="${C.r}"/>${TC(34,63,"+",'fill="#fff" font-size="20"')}<rect x="346" y="40" width="40" height="34" rx="6" fill="${C.b}"/>${TC(366,63,"−",'fill="#fff" font-size="20"')}
+<line x1="54" y1="57" x2="346" y2="57" stroke="currentColor" stroke-width="3"/>${DOTS("M60 57 H340",7,3,C.r)}
+${TX(14,118,"Electrons really drift: − to +",'font-weight="600" font-size="13"')}
+<rect x="14" y="134" width="40" height="34" rx="6" fill="${C.r}"/>${TC(34,157,"+",'fill="#fff" font-size="20"')}<rect x="346" y="134" width="40" height="34" rx="6" fill="${C.b}"/>${TC(366,157,"−",'fill="#fff" font-size="20"')}
+<line x1="54" y1="151" x2="346" y2="151" stroke="currentColor" stroke-width="3"/>${DOTS("M340 151 H60",7,3,C.b)}
+${TC(200,194,"Same circuit, same answers: just two ways to describe it.",'font-size="13"')}`,"Diagrams show current going + to −. The electrons themselves drift the other way."),
+
+()=>FG(`${CARD(6,10,122,150)}${CARD(139,10,122,150)}${CARD(272,10,122,150)}
+${TC(67,32,"Static",'font-weight="600"')}<ellipse cx="60" cy="88" rx="26" ry="32" fill="${C.r}"/><path d="M60 120 l-4 8 h8z" fill="${C.r}"/>${[0,1,2,3].map(i=>TX(44+(i%2)*18,80+Math.floor(i/2)*18,"−",'fill="#fff" font-weight="700"')).join("")}
+<path d="M92 92 l10 -6 l-4 8 l12 -4" fill="none" stroke="${C.y}" stroke-width="3"><animate attributeName="opacity" values="0;0;1;0" dur="1.6s" repeatCount="indefinite"/></path>${TC(67,150,"sits, then ZAP!",'font-size="12"')}
+${TC(200,32,"DC (batteries)",'font-weight="600"')}<line x1="150" y1="100" x2="250" y2="100" stroke="var(--line)" stroke-width="2"/><path id="dcp" d="M152 70 H248" stroke="${C.b}" stroke-width="4" fill="none"/><circle r="6" fill="${C.b}"><animateMotion dur="2s" repeatCount="indefinite" path="M152 70 H248"/></circle>${TC(200,150,"always one way",'font-size="12"')}${TX(140,104,"0",'font-size="11"')}
+${TC(333,32,"AC (wall outlets)",'font-weight="600"')}<line x1="283" y1="100" x2="383" y2="100" stroke="var(--line)" stroke-width="2"/><path d="${sine(285,100,96,30,2)}" stroke="${C.o}" stroke-width="4" fill="none"/><circle r="6" fill="${C.o}"><animateMotion dur="2s" repeatCount="indefinite" path="${sine(285,100,96,30,2)}"/></circle>${TC(333,150,"flips back and forth",'font-size="12"')}
+${TC(200,186,"Projects use DC. Wall-outlet AC is for adults only.",'font-size="13"')}`,"Static electricity sits still. Current electricity flows: DC one way, AC back and forth.")
+],
+
+/* ===== 2 Volts, amps and ohms ===== */
+[
+()=>FG(`${[["AA battery",1.5,C.g],["Phone battery",3.7,C.g],["USB",5,C.b],["9 V battery",9,C.b],["Car battery",12,C.o]].map(([n,v,c],i)=>`${TX(8,34+i*30,n,'font-size="13"')}<rect x="112" y="${20+i*30}" width="${(v/12*230).toFixed(0)}" height="20" rx="5" fill="${c}"></rect>${TX(118+v/12*230,35+i*30,v+" V",'font-weight="600" font-size="13"')}`).join("")}
+${TX(8,184,"Wall outlet",'font-size="13"')}<rect x="112" y="170" width="250" height="20" rx="5" fill="${C.r}"/><path d="M300 166 l12 0 l-8 14 l12 0 l-10 14" stroke="var(--pic)" stroke-width="6" fill="none"/>${TX(320,185,"120 V!",'font-weight="700" fill="#fff" font-size="13"')}`,"Voltage ladder: bigger number, bigger push. The wall outlet is way off the chart, which is why it's dangerous.","0 0 400 200"),
+
+()=>FG(`${[["LED","20 mA",20,"💡"],["Maker board","100 mA",100,"🔲"],["Phone charging","2,000 mA",2000,"📱"],["Toaster","7,000 mA",7000,"🍞"]].map(([n,t,v,e],i)=>{const w=(Math.log10(v)/Math.log10(7000)*250).toFixed(0);return `${TX(8,38+i*40,e+" "+n,'font-size="13"')}<rect x="130" y="${22+i*40}" width="${w}" height="24" rx="6" fill="${[C.g,C.b,C.o,C.r][i]}"/>${TX(136,39+i*40,t,'fill="#fff" font-weight="600" font-size="13"')}`}).join("")}
+${TC(200,192,"Each step is about 10× more flow (1 A = 1,000 mA)",'font-size="13"')}`,"How much current things use. A toaster uses hundreds of times more than an LED."),
+
+()=>FG(`${TX(10,30,"Short, thick wire: low resistance",'font-weight="600" font-size="13"')}
+<rect x="10" y="44" width="380" height="36" rx="18" fill="#d9894a"/>${DOTS("M20 62 H380",12,1.6,C.b)}
+${TX(10,122,"Long, thin wire: high resistance",'font-weight="600" font-size="13"')}
+<rect x="10" y="144" width="380" height="12" rx="6" fill="#d9894a"/>${DOTS("M16 150 H384",4,6,C.b)}
+${TC(200,190,"Same push, less flow when the path is narrow",'font-size="13"')}`,"Resistance is like a narrow pipe: the thinner and longer the path, the harder it is to get through."),
+
+()=>FI("vir",`<svg viewBox="0 0 400 190" role="img" aria-label="The Ohm's law triangle with V on top and I and R below">
+<path d="M200 14 L330 176 H70 Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><line x1="122" y1="110" x2="278" y2="110" stroke="currentColor" stroke-width="3"/><line x1="200" y1="110" x2="200" y2="176" stroke="currentColor" stroke-width="3"/>
+${[["V",200,92,C.r],["I",160,158,C.b],["R",240,158,C.g]].map(([l,x,y,c],k)=>`<g class="tri" data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y-12}" r="26" fill="${c}"/>${TC(x,y,l,'fill="#fff" font-size="30" font-weight="700"')}</g>`).join("")}
+${TC(200,192,"",'')}</svg>
+${BTNS(["Find V","Find I","Find R"])}<p class="vout" aria-live="polite"><b>Tap a letter</b> (or a button) to cover it. What's left tells you the formula.</p>`,"The Ohm's law triangle: cover the one you want to find."),
+
+()=>FG(`${[["💡","LED","3 V × 0.02 A","0.06 W",C.g],["📱","Phone charger","5 V × 2 A","10 W",C.b],["🍞","Toaster","120 V × 7 A","840 W",C.r]].map(([e,n,f,w,c],i)=>`${CARD(8+i*131,14,122,150)}<text x="${69+i*131}" y="56" text-anchor="middle" font-size="30">${e}</text>${TC(69+i*131,84,n,'font-weight="600"')}${TC(69+i*131,108,f,'font-size="12"')}<rect x="${22+i*131}" y="120" width="94" height="30" rx="15" fill="${c}"/>${TC(69+i*131,141,w,'fill="#fff" font-weight="700" font-size="16"')}`).join("")}
+${TC(200,190,"P = V × I   (watts = volts × amps)",'font-weight="600"')}`,"Power is volts times amps. More watts means more energy every second, and often more heat."),
+
+()=>FG(`${CARD(10,14,380,70)}${TC(200,48,"volts ÷ kilohms = milliamps",'font-size="22" font-weight="700"')}${TC(200,72,"(no zeros to juggle!)",'font-size="13"')}
+${[["5 V","1 kΩ","5 mA",C.b],["3.3 V","0.33 kΩ","10 mA",C.g]].map(([v,r,a,c],i)=>`<g transform="translate(${10+i*195} 100)"><rect width="185" height="70" rx="10" fill="${c}"/>${TC(92,30,v+" ÷ "+r,'fill="#fff" font-size="17" font-weight="600"')}${TC(92,56,"= "+a,'fill="#fff" font-size="20" font-weight="700"')}</g>`).join("")}`,"The milliamp shortcut in action.")
+],
+
+/* ===== 3 Open, closed and short circuits ===== */
+[
+()=>FG(`${[0,1].map(k=>{const x=k*200;return `${CARD(x+6,8,188,160)}${TC(x+100,30,k?"OPEN: gap, no flow":"CLOSED: complete loop",'font-weight="600" font-size="13"')}
+<path d="M${x+40} 70 V50 H${x+150} V80 M${x+150} 116 V145 ${k?`H${x+115} M${x+85} 145`:""} H${x+40} V118" fill="none" stroke="currentColor" stroke-width="3"/>
+<rect x="${x+26}" y="70" width="28" height="48" rx="5" fill="${C.b}"/>${TC(x+40,88,"+",'fill="#fff" font-size="16"')}
+<circle cx="${x+150}" cy="98" r="15" fill="${k?"var(--card)":C.y}" stroke="currentColor" stroke-width="3"/>${k?"":`<circle cx="${x+150}" cy="98" r="26" fill="${C.y}" opacity=".4"/>`}
+${k?`<circle cx="${x+85}" cy="145" r="4" fill="currentColor"/><line x1="${x+85}" y1="145" x2="${x+110}" y2="125" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>${TC(x+100,166,"↑ the gap",'font-size="12" fill="'+C.r+'"')}`:DOTS(`M${x+40} 70 V50 H${x+150} V145 H${x+40} Z`,7,4)}`}).join("")}
+${TC(200,192,"A loose wire makes an accidental gap, just like an open switch.",'font-size="13"')}`,"Closed circuit vs. open circuit."),
+
+()=>FG(`${TX(10,26,"9 V through a 30 Ω bulb",'font-weight="600" font-size="13"')}<rect x="10" y="36" width="8" height="26" rx="3" fill="${C.g}"/>${TX(26,55,"0.3 A: normal",'font-size="13"')}
+${TX(10,82,"9 V through a 0.05 Ω wire (short!)",'font-weight="600" font-size="13"')}<rect x="10" y="118" width="380" height="26" rx="5" fill="${C.r}"><animate attributeName="opacity" values="1;.6;1" dur=".8s" repeatCount="indefinite"/></rect>${TX(20,137,"180 A: 600× more! Hot wire, hot battery",'fill="#fff" font-weight="700" font-size="13"')}
+${[0,1,2,3,4].map(i=>`<path d="M${80+i*60} 182 q6 -10 0 -18 q-6 -8 0 -16" stroke="${C.o}" stroke-width="3" fill="none"><animate attributeName="opacity" values="0;1;0" dur="1.5s" begin="${i*.3}s" repeatCount="indefinite"/></path>`).join("")}
+${TC(200,105,"I = V ÷ R: almost zero resistance means a huge current",'font-size="13"')}`,"Why shorts are dangerous: Ohm's law with almost no resistance."),
+
+()=>FG(`${[0,1].map(k=>{const x=20+k*200;return `${TC(x+80,26,k?"Too much current…":"Normal",'font-weight="600"')}<rect x="${x}" y="70" width="160" height="50" rx="25" fill="var(--card)" stroke="currentColor" stroke-width="3" opacity=".9"/><rect x="${x-6}" y="74" width="16" height="42" rx="4" fill="${C.gr}"/><rect x="${x+150}" y="74" width="16" height="42" rx="4" fill="${C.gr}"/>
+${k?`<path d="M${x+10} 95 H${x+66} q4 -8 8 -2" stroke="${C.o}" stroke-width="3" fill="none"/><path d="M${x+150} 95 H${x+94} q-4 8 -8 2" stroke="${C.o}" stroke-width="3" fill="none"/><circle cx="${x+80}" cy="95" r="12" fill="${C.y}" opacity=".7"><animate attributeName="r" values="4;14;4" dur="1.4s" repeatCount="indefinite"/></circle>${TC(x+80,150,"thin wire melts: circuit opens",'font-size="13"')}`:`<line x1="${x+10}" y1="95" x2="${x+150}" y2="95" stroke="${C.o}" stroke-width="3"/>${TC(x+80,150,"thin wire inside, current flows",'font-size="13"')}`}`}).join("")}
+${TC(200,188,"A fuse breaks on purpose to protect everything else.",'font-size="13"')}`,"How a fuse works."),
+
+()=>FG(`${[["1","Power?","⚡",C.y],["2","Loop?","🔁",C.b],["3","Direction?","↔",C.p],["4","Connections?","🔌",C.g],["5","Shorts?","🔥",C.r]].map(([n,t,e,c],i)=>{const x=6+i*79;return `<rect x="${x}" y="40" width="72" height="100" rx="12" fill="${c}"><animate attributeName="opacity" values="1;.45;.45;.45;.45;1" keyTimes="0;.2;.4;.6;.8;1" dur="5s" begin="${-5+i}s" repeatCount="indefinite"/></rect><text x="${x+36}" y="82" text-anchor="middle" font-size="26">${e}</text>${TC(x+36,108,n,'fill="#fff" font-weight="700" font-size="16"')}${TC(x+36,128,t,'fill="#fff" font-size="12"')}${i<4?ARW(x+72,90,x+79,90,"currentColor",2):""}`}).join("")}
+${TC(200,24,"Check in this order, every time",'font-weight="600"')}${TC(200,170,"Most problems are found by step 2 or 4!",'font-size="13"')}`,"The five-step troubleshooting checklist."),
+
+()=>FG(`${[["✂️","Stray strands","poking out of a screw terminal"],["🔋","Battery wires touch","if a plug gets pulled off"],["🧷","Wire clippings","lying under a board"],["🔩","Metal underneath","screws or a metal table"]].map(([e,t,s],i)=>{const x=8+(i%2)*197,y=8+Math.floor(i/2)*96;return `<rect x="${x}" y="${y}" width="188" height="88" rx="12" fill="var(--card)" stroke="${C.r}" stroke-width="2.5"><animate attributeName="stroke-opacity" values="1;.3;1" dur="2s" begin="${i*.5}s" repeatCount="indefinite"/></rect><text x="${x+14}" y="${y+40}" font-size="24">${e}</text>${TX(x+66,y+36,t,'font-weight="600" font-size="13"')}${TX(x+14,y+70,s,'font-size="12"')}`}).join("")}`,"Danger zones that cause shorts. Always connect the battery last!")
+],
+
+/* ===== 4 Series and parallel ===== */
+[
+()=>FG(`<path d="M50 50 V30 H350 V170 H50 V120" fill="none" stroke="currentColor" stroke-width="3"/>${BATV(50,50)}
+${BULB(150,30)}${BULB(250,30)}${TC(150,72,"4.5 V",'font-weight="600" fill="'+C.r+'"')}${TC(250,72,"4.5 V",'font-weight="600" fill="'+C.r+'"')}${TX(76,92,"9 V",'font-weight="600" font-size="16"')}
+${DOTS("M50 50 V30 H350 V170 H50 Z",10,6)}
+${[110,200,290].map(x=>`<rect x="${x-24}" y="152" width="48" height="36" rx="8" fill="var(--chip)"/>${TC(x,175,"0.1 A",'fill="#6ee7a8" font-size="12" font-weight="600"')}`).join("")}
+${TX(258,120,"same current",'font-size="13"')}${TX(258,138,"everywhere!",'font-size="13"')}`,"Series: one path, the same current through every part, and the voltage is shared."),
+
+()=>FG(`<path d="M50 50 V20 H330 M50 120 V180 H330" fill="none" stroke="currentColor" stroke-width="3"/>${BATV(50,50)}
+${[140,235,330].map((x,i)=>`<path d="M${x} 20 V82 M${x} 118 V180" stroke="currentColor" stroke-width="3"/>${BULB(x,100)}<circle cx="${x}" cy="100" r="28" fill="${C.y}" opacity=".45"/>${TX(x+22,70,"9 V",'font-weight="600" font-size="13" fill="'+C.r+'"')}`).join("")}
+${DOTS("M50 50 V20 H140 V180 H50",4,3)}${DOTS("M50 50 V20 H235 V180 H50",4,3.6)}${DOTS("M50 50 V20 H330 V180 H50",4,4.2)}
+${TX(70,100,"total",'font-size="12"')}${TX(70,116,"= add",'font-size="12"')}${TX(70,132,"them up",'font-size="12"')}`,"Parallel: every branch gets the full 9 V, and the battery supplies all the branch currents added together."),
+
+()=>FI("xmas",`<svg viewBox="0 0 400 200" role="img" aria-label="A series light string and a parallel light string">
+${TX(10,22,"Old series string",'font-weight="600" font-size="13"')}<path d="M20 60 H380" stroke="${C.g}" stroke-width="3"/>
+${[...Array(7)].map((_,k)=>`<g class="bs" data-k="${k}" style="cursor:pointer"><line x1="${45+k*50}" y1="60" x2="${45+k*50}" y2="68" stroke="${C.g}" stroke-width="3"/><ellipse class="bulb" cx="${45+k*50}" cy="80" rx="9" ry="13" fill="${[C.r,C.y,C.b,C.g,C.o][k%5]}"/></g>`).join("")}
+${TX(10,124,"Parallel string (like your house)",'font-weight="600" font-size="13"')}<path d="M20 150 H380 M20 158 H380" stroke="${C.g}" stroke-width="3"/>
+${[...Array(7)].map((_,k)=>`<g class="bp" data-k="${k}" style="cursor:pointer"><line x1="${45+k*50}" y1="158" x2="${45+k*50}" y2="166" stroke="${C.g}" stroke-width="3"/><ellipse class="bulb" cx="${45+k*50}" cy="178" rx="9" ry="13" fill="${[C.r,C.y,C.b,C.g,C.o][k%5]}"/></g>`).join("")}</svg>
+${BTNS(["Fix all bulbs"])}<p class="vout small" aria-live="polite">Tap any bulb to break it and see what happens to each string.</p>`,"Try it: break a bulb in each string."),
+
+()=>FI("par",`<svg viewBox="0 0 400 120" role="img" aria-label="Bars for R1, R2 and the total">
+${["R1","R2","Total"].map((n,k)=>`${TX(8,28+k*38,n,'font-weight="600"')}<rect class="bar" data-k="${k}" x="70" y="${12+k*38}" width="10" height="24" rx="5" fill="${[C.b,C.g,C.r][k]}"/><text class="bv" data-k="${k}" x="80" y="${30+k*38}" font-family="Fredoka,sans-serif" font-size="14" font-weight="600" fill="currentColor"></text>`).join("")}</svg>
+${SL("a","R1 (Ω)",10,1000,100,10)}${SL("b","R2 (Ω)",10,1000,100,10)}<p class="vout small" aria-live="polite"></p>`,"Try it: two resistors in parallel. The total is always smaller than the smallest one.")
+],
+
+/* ===== 5 Resistors ===== */
+[
+()=>FG(`${[["Limit current","protects an LED"],["Split voltage","makes a smaller voltage"],["Pull up/down","steadies a button pin"]].map(([t,s],i)=>`${CARD(6+i*131,10,124,180)}${TC(68+i*131,32,t,'font-weight="600" font-size="13"')}${TC(68+i*131,180,s,'font-size="11"')}`).join("")}
+<path d="M40 60 V150 M100 60 V150" stroke="currentColor" stroke-width="2"/><path d="M40 60 H100 M40 150 H100" stroke="currentColor" stroke-width="2"/><rect x="58" y="52" width="24" height="16" rx="4" fill="#d9b48a" stroke="currentColor"/><path d="M60 140 l10 -14 l10 14z" fill="${C.r}" stroke="currentColor"/><line x1="58" y1="126" x2="82" y2="126" stroke="currentColor" stroke-width="2"/>
+<line x1="199" y1="50" x2="199" y2="160" stroke="currentColor" stroke-width="2"/><rect x="189" y="62" width="20" height="30" rx="4" fill="#d9b48a" stroke="currentColor"/><rect x="189" y="116" width="20" height="30" rx="4" fill="#d9b48a" stroke="currentColor"/><circle cx="199" cy="104" r="4" fill="${C.r}"/><line x1="199" y1="104" x2="236" y2="104" stroke="${C.r}" stroke-width="2"/>${TX(214,98,"½",'font-size="13" fill="'+C.r+'"')}${TX(205,56,"3.3 V",'font-size="11"')}${TX(205,168,"0 V",'font-size="11"')}
+<line x1="330" y1="48" x2="330" y2="70" stroke="currentColor" stroke-width="2"/>${TX(312,44,"3.3 V",'font-size="11"')}<rect x="320" y="70" width="20" height="30" rx="4" fill="#d9b48a" stroke="currentColor"/><line x1="330" y1="100" x2="330" y2="150" stroke="currentColor" stroke-width="2"/><rect x="290" y="112" width="30" height="20" rx="4" fill="var(--chip)"/>${TC(305,127,"pin",'fill="#fff" font-size="11"')}<line x1="320" y1="122" x2="330" y2="122" stroke="currentColor" stroke-width="2"/><circle cx="330" cy="150" r="7" fill="${C.r}"/>`,"Three big jobs for resistors."),
+
+()=>FG(`<line x1="10" y1="60" x2="390" y2="60" stroke="${C.gr}" stroke-width="4"/><rect x="110" y="36" width="180" height="48" rx="18" fill="#d9b48a"/>
+${[["#e0372b",140],["#e0372b",170],["#8b4513",200],["#c9a227",262]].map(([c,x])=>`<rect x="${x-7}" y="36" width="14" height="48" fill="${c}"/>`).join("")}
+${[["1st digit",140,"red = 2"],["2nd digit",170,"red = 2"],["multiplier",200,"brown = ×10"],["tolerance",262,"gold = ±5%"]].map(([n,x,v],i)=>`<line x1="${x}" y1="86" x2="${40+i*104}" y2="122" stroke="currentColor" stroke-width="1.5"/>${TC(40+i*104,138,n,'font-weight="600" font-size="13"')}${TC(40+i*104,156,v,'font-size="12"')}`).join("")}
+<rect x="80" y="170" width="240" height="26" rx="13" fill="var(--chip)"/>${TC(200,188,"2  2  × 10  =  220 Ω",'fill="#fff" font-weight="700"')}
+${TX(298,30,"gold on the right",'font-size="12"')}`,"Reading a 220 Ω resistor: red, red, brown, gold."),
+
+()=>FG(`<line x1="20" y1="110" x2="380" y2="110" stroke="currentColor" stroke-width="2"/>
+${[10,12,15,18,22,27,33,39,47,56,68,82,100].map(v=>{const x=20+(Math.log10(v)-1)*360;return `<rect x="${(20+(Math.log10(v*0.95)-1)*360).toFixed(1)}" y="84" width="${((Math.log10(1.05)-Math.log10(0.95))*360).toFixed(1)}" height="22" fill="${C.b}" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="110" r="5" fill="${[22,33,47].includes(v)?C.r:C.b}"/>${TC(x.toFixed(1),134,v,'font-size="12"')}`}).join("")}
+${TC(200,40,"Standard values, spread out evenly (E12 series)",'font-weight="600"')}${TC(200,62,"Blue bands = ±5% wiggle room around each value",'font-size="12"')}
+${TC(200,170,"…then ×10: 100, 120, 150 … 220, 330, 470 … 1k, 4.7k, 10k",'font-size="13"')}`,"Why resistor values look odd: they're spaced so their ±5% ranges cover everything."),
+
+()=>FI("heat",`<svg viewBox="0 0 400 120" role="img" aria-label="A resistor that glows hotter with more power">
+<line x1="40" y1="60" x2="360" y2="60" stroke="${C.gr}" stroke-width="4"/><rect class="res" x="150" y="40" width="100" height="40" rx="15" fill="#d9b48a"/>
+<g class="fumes">${[0,1,2].map(i=>`<path d="M${180+i*20} 34 q6 -10 0 -18 q-6 -8 0 -16" stroke="${C.o}" stroke-width="3" fill="none"/>`).join("")}</g>
+<rect x="40" y="96" width="320" height="12" rx="6" fill="var(--line)"/><rect class="meter" x="40" y="96" width="10" height="12" rx="6" fill="${C.g}"/><line x1="${40+320*0.25/0.5}" y1="90" x2="${40+320*0.25/0.5}" y2="114" stroke="${C.r}" stroke-width="3"/>${TX(40+320*.5+4,92,"¼ W limit",'font-size="12" fill="'+C.r+'"')}</svg>
+${SL("i","Current (mA)",5,50,20)}<p class="vout small" aria-live="polite"></p>`,"Try it: current through a 220 Ω resistor. P = I × I × R."),
+
+()=>FI("pot",`<svg viewBox="0 0 400 170" role="img" aria-label="A knob as a voltage divider">
+<line x1="60" y1="20" x2="60" y2="150" stroke="currentColor" stroke-width="3"/>${TX(72,26,"3.3 V",'font-size="13"')}${TX(72,154,"0 V",'font-size="13"')}
+<rect x="48" y="35" width="24" height="100" rx="6" fill="#d9b48a" stroke="currentColor" stroke-width="2"/>
+<g class="wiper"><path d="M96 0 L78 0" stroke="${C.r}" stroke-width="3"/><path d="M78 0 l10 -6 v12z" fill="${C.r}"/><line x1="96" y1="0" x2="170" y2="0" stroke="${C.r}" stroke-width="3"/></g>
+<circle cx="250" cy="85" r="50" fill="var(--chip)"/><g class="knob"><circle cx="250" cy="85" r="36" fill="${C.gr}"/><line x1="250" y1="85" x2="250" y2="55" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+<rect x="320" y="62" width="74" height="46" rx="8" fill="var(--chip)"/><text class="vread" x="357" y="92" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#6ee7a8"></text></svg>
+${SL("k","Turn the knob",0,100,50)}<p class="vout small" aria-live="polite"></p>`,"Try it: a knob is a voltage divider whose middle point slides.")
+],
+
+/* ===== 6 LEDs and diodes ===== */
+[
+()=>FG(`${TX(10,22,"Forward: the door opens",'font-weight="600" font-size="13"')}<line x1="20" y1="50" x2="380" y2="50" stroke="currentColor" stroke-width="3"/><path d="M185 30 L215 50 L185 70Z" fill="${C.g}"/><line x1="215" y1="30" x2="215" y2="70" stroke="currentColor" stroke-width="4"/>${DOTS("M24 50 H376",8,3,C.r)}${TX(110,88,"anode (+)",'font-size="12"')}${TX(226,88,"cathode (−)",'font-size="12"')}
+${TX(10,126,"Backwards: blocked",'font-weight="600" font-size="13"')}<line x1="20" y1="156" x2="380" y2="156" stroke="currentColor" stroke-width="3"/><path d="M215 136 L185 156 L215 176Z" fill="${C.gr}"/><line x1="185" y1="136" x2="185" y2="176" stroke="currentColor" stroke-width="4"/>
+${[0,1,2].map(i=>`<circle cy="156" r="4.5" fill="${C.r}"><animate attributeName="cx" values="30;172;172" keyTimes="0;.7;1" dur="2.4s" begin="${i*.8}s" repeatCount="indefinite"/></circle>`).join("")}${TX(222,196,"✋ stop",'font-size="13" fill="'+C.r+'"')}`,"A diode is a one-way door for current. The triangle points the way current can flow."),
+
+()=>FG(`${[["Red","2.0",C.r],["Yellow","2.1",C.y],["Green","2.2–3.2","#22c55e"],["Blue","3.0–3.3",C.b],["White","3.0–3.3","#e5e7eb"]].map(([n,v,c],i)=>{const vv=parseFloat(v.split("–").pop());return `<g transform="translate(${20+i*76} 0)"><rect x="12" y="${170-vv*45}" width="40" height="${vv*45}" rx="6" fill="${c}" stroke="var(--line)"/>${TC(32,162-vv*45,v+" V",'font-size="12" font-weight="600"')}${TC(32,190,n,'font-size="13"')}</g>`}).join("")}`,"Forward voltage by color: blue and white LEDs need the most push."),
+
+()=>FG(`<path d="M150 40 a50 50 0 0 1 100 0 v40 h-100z" fill="${C.r}" opacity=".85"/><rect x="140" y="80" width="120" height="12" rx="3" fill="${C.r}"/><line x1="140" y1="80" x2="140" y2="92" stroke="currentColor" stroke-width="0"/><rect x="252" y="78" width="12" height="16" fill="var(--pic)"/>
+<line x1="175" y1="92" x2="175" y2="190" stroke="${C.gr}" stroke-width="5"/><line x1="225" y1="92" x2="225" y2="160" stroke="${C.gr}" stroke-width="5"/>
+${TX(60,178,"long leg = +",'font-weight="600"')}${ARW(150,174,168,174)}${TX(236,156,"short leg = −",'font-weight="600"')}
+${TX(286,90,"flat edge = −",'font-weight="600"')}${ARW(282,86,266,86)}`,"Finding + and − on an LED: long leg is +, the flat edge marks −."),
+
+()=>FG(`<line x1="40" y1="170" x2="380" y2="170" stroke="currentColor" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="currentColor" stroke-width="2"/>
+${TX(300,190,"voltage →",'font-size="12"')}${TX(46,22,"current ↑",'font-size="12"')}
+<rect x="40" y="20" width="340" height="40" fill="${C.r}" opacity=".15"/>${TX(250,44,"POP zone 💥",'font-weight="600" fill="'+C.r+'"')}
+<path d="M40 168 C 200 166, 230 160, 250 130 S 270 40, 278 20" fill="none" stroke="${C.r}" stroke-width="4"/>
+<line x1="240" y1="20" x2="240" y2="170" stroke="${C.gr}" stroke-dasharray="4 4"/>${TX(196,188,"≈ 2 V",'font-size="12"')}
+${TX(60,150,"almost nothing flows…",'font-size="12"')}${TX(286,100,"…then it shoots up!",'font-size="12"')}`,"An LED's current shoots up just past its forward voltage. A resistor keeps it out of the pop zone."),
+
+()=>FI("rgb",`<svg viewBox="0 0 400 130" role="img" aria-label="An RGB LED mixing colors">
+<circle class="mix" cx="200" cy="62" r="50"/><circle class="halo" cx="200" cy="62" r="62" opacity=".35"/><path d="M160 62 a40 40 0 0 1 80 0 v34 h-80z" fill="#ffffff" opacity=".25"/>
+${[0,1,2,3].map(i=>`<line x1="${176+i*16}" y1="112" x2="${176+i*16}" y2="130" stroke="${C.gr}" stroke-width="4"/>`).join("")}
+<text class="hex" x="330" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="600" fill="currentColor"></text></svg>
+${SL("r","Red",0,255,255)}${SL("g","Green",0,255,140)}${SL("b","Blue",0,255,0)}`,"Try it: an RGB LED mixes red, green and blue light into any color.")
+],
+
+/* ===== 7 Switches and buttons ===== */
+[
+()=>FG(`${[["Toggle","stays put"],["Slide","stays put"],["Push button","momentary"],["Arcade","momentary"]].map(([n,s],i)=>`${CARD(6+i*98,10,90,150)}${TC(51+i*98,146,n,'font-weight="600" font-size="13"')}${TC(51+i*98,180,s,'font-size="12" fill="'+(i>1?C.r:C.g)+'"')}`).join("")}
+<rect x="31" y="80" width="40" height="40" rx="6" fill="${C.gr}"/><line x1="51" y1="90" x2="64" y2="50" stroke="currentColor" stroke-width="7" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 51 90;-40 51 90;-40 51 90;0 51 90;0 51 90" dur="3s" repeatCount="indefinite"/></line>
+<rect x="114" y="80" width="70" height="26" rx="6" fill="${C.gr}"/><rect x="120" y="84" width="24" height="18" rx="4" fill="${C.b}"><animate attributeName="x" values="120;154;154;120;120" dur="3s" repeatCount="indefinite"/></rect>
+<rect x="216" y="94" width="50" height="30" rx="4" fill="var(--chip)"/><circle cx="241" cy="90" r="13" fill="${C.r}"><animate attributeName="cy" values="88;95;88;88" dur="1.2s" repeatCount="indefinite"/></circle>
+<rect x="312" y="104" width="62" height="18" rx="4" fill="var(--chip)"/><ellipse cx="343" cy="94" rx="27" ry="14" fill="${C.y}"><animate attributeName="cy" values="90;98;90;90" dur="1.2s" begin=".4s" repeatCount="indefinite"/></ellipse>`,"Some switches stay where you put them. Momentary ones spring back when you let go."),
+
+()=>FG(`<rect x="20" y="70" width="90" height="70" rx="10" fill="var(--chip)"/>${TC(65,102,"board",'fill="#fff" font-weight="600"')}${TC(65,122,"pin D2",'fill="#fff" font-size="12"')}
+<line x1="110" y1="105" x2="250" y2="105" stroke="currentColor" stroke-width="3"/><circle cx="250" cy="105" r="5" fill="currentColor"/>
+<line x1="250" y1="105" x2="250" y2="70" stroke="currentColor" stroke-width="3"/><rect x="238" y="30" width="24" height="40" rx="5" fill="#d9b48a" stroke="currentColor" stroke-width="2"/><line x1="250" y1="30" x2="250" y2="14" stroke="currentColor" stroke-width="3"/>${TX(262,18,"3.3 V",'font-size="13"')}${TX(268,55,"10 kΩ pull-up",'font-size="13" font-weight="600"')}
+<line x1="250" y1="105" x2="250" y2="135" stroke="currentColor" stroke-width="3"/><circle cx="250" cy="138" r="4" fill="currentColor"/><line x1="250" y1="138" x2="280" y2="152" stroke="currentColor" stroke-width="4" stroke-linecap="round"><animate attributeName="x2" values="280;250;250;280;280" dur="3s" repeatCount="indefinite"/><animate attributeName="y2" values="152;168;168;152;152" dur="3s" repeatCount="indefinite"/></line>
+<line x1="250" y1="170" x2="250" y2="190" stroke="currentColor" stroke-width="3"/>${TX(262,190,"GND (0 V)",'font-size="13"')}${TX(290,155,"button",'font-size="13"')}
+<rect x="30" y="152" width="70" height="30" rx="8" fill="${C.g}"><animate attributeName="fill" values="${C.g};${C.r};${C.r};${C.g};${C.g}" dur="3s" repeatCount="indefinite"/></rect>
+<text x="65" y="173" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">HIGH<animate attributeName="opacity" values="1;0;0;1;1" dur="3s" repeatCount="indefinite"/></text><text x="65" y="173" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff" opacity="0">LOW<animate attributeName="opacity" values="0;1;1;0;0" dur="3s" repeatCount="indefinite"/></text>`,"With a pull-up, the pin reads HIGH until the button connects it to ground, then it reads LOW."),
+
+()=>FG(`<line x1="30" y1="150" x2="390" y2="150" stroke="var(--line)" stroke-width="2"/>${TX(6,64,"HIGH",'font-size="11"')}${TX(6,154,"LOW",'font-size="11"')}
+<path d="M30 60 H120 V150 H132 V60 H140 V150 H156 V75 H162 V150 H176 V110 H180 V150 H380" fill="none" stroke="${C.b}" stroke-width="3"/>
+<rect x="120" y="30" width="70" height="140" fill="${C.r}" opacity=".12"/>${TC(155,24,"bounce! (~5 ms)",'font-size="13" font-weight="600" fill="'+C.r+'"')}
+<rect x="120" y="172" width="130" height="10" rx="5" fill="${C.g}"/>${TX(256,182,"debounce: ignore 20 ms",'font-size="12"')}
+${TX(40,110,"not pressed",'font-size="12"')}${TX(270,135,"pressed",'font-size="12"')}`,"One press, many clicks: the metal contacts bounce before settling."),
+
+()=>FG(`<path d="M20 50 H90 V130 H190 V50 H260 V130 H360 V50 H390" fill="none" stroke="${C.b}" stroke-width="3"/>
+${[90,260].map(x=>`<circle cx="${x}" cy="90" r="14" fill="${C.r}"><animate attributeName="r" values="10;16;10" dur="1.2s" repeatCount="indefinite"/></circle>${TC(x,95,"!",'fill="#fff" font-weight="700"')}${TC(x,30,"act once here",'font-size="12" fill="'+C.r+'"')}`).join("")}
+${TC(140,118,"held down: nothing",'font-size="12"')}
+${TC(200,182,"Only act when the reading changes HIGH → LOW",'font-size="12"')}`,"An edge is the moment a reading changes. Acting on edges means one action per press."),
+
+()=>FG(`<ellipse cx="200" cy="40" rx="70" ry="22" fill="${C.y}" opacity=".9"><animate attributeName="cy" values="40;30;40" dur="2.5s" repeatCount="indefinite"/></ellipse>
+<rect x="150" y="70" width="100" height="60" rx="8" fill="var(--chip)"/><rect x="185" y="74" width="30" height="20" rx="4" fill="${C.y}"/>${TC(200,113,"LED inside",'fill="#fff" font-size="12"')}
+${[160,180,220,240].map((x,i)=>`<rect x="${x-4}" y="130" width="8" height="34" fill="${i===1||i===2?C.r:C.gr}"/>`).join("")}
+${TX(40,186,"switch legs (2)",'font-weight="600" font-size="13" fill="'+C.gr+'"')}${TX(250,186,"LED legs (2)",'font-weight="600" font-size="13" fill="'+C.r+'"')}${TX(286,44,"button cap",'font-size="13"')}
+<path d="M110 182 L156 160 M290 172 L224 160" stroke="currentColor"/>`,"Inside a light-up arcade button: a switch and an LED, four legs in all.")
+],
+
+/* ===== 8 Batteries and power ===== */
+[
+()=>FG(`<path d="M100 70 V28 H330 V82 M330 118 V172 H220 V150" fill="none" stroke="currentColor" stroke-width="3"/>${BULB(330,100)}
+<rect x="60" y="70" width="200" height="80" rx="12" fill="var(--card)" stroke="currentColor" stroke-width="3"/><rect x="66" y="76" width="188" height="68" rx="8" fill="#5aa9f0" opacity=".35"/>
+<rect x="80" y="70" width="40" height="80" rx="6" fill="${C.gr}"/><rect x="200" y="70" width="40" height="80" rx="6" fill="#d9894a"/>
+${TC(100,168,"− side",'font-size="12"')}${TC(220,168,"+ side",'font-size="12"')}${TC(160,116,"electrolyte",'font-size="12"')}
+${DOTS("M100 70 V28 H330 V172 H220 V150",8,4,C.b)}${TC(215,20,"electrons flow out, through the bulb, and back",'font-size="12"')}
+${[0,1,2].map(i=>`<circle cx="${130+i*20}" cy="${92+i*14}" r="5" fill="${C.r}"><animate attributeName="cx" values="128;192;128" dur="${3+i}s" repeatCount="indefinite"/></circle>`).join("")}`,"Inside a battery: a chemical reaction pushes electrons out one end, through your project and back in the other."),
+
+()=>FG(`${[["AAA",14,60,"1.5 V","1,000 mAh"],["AA",18,70,"1.5 V","2,500 mAh"],["D",42,84,"1.5 V","12,000 mAh"],["Coin",0,0,"3 V","CR2032"],["LiPo",0,0,"3.7 V","rechargeable"]].map(([n,w,h,v,m],i)=>{const cx=40+i*80;let s;
+if(n==="Coin")s=`<circle cx="${cx}" cy="140" r="22" fill="${C.gr}"/><circle cx="${cx}" cy="140" r="16" fill="none" stroke="#fff" stroke-opacity=".5"/>`;
+else if(n==="LiPo")s=`<rect x="${cx-30}" y="104" width="60" height="58" rx="6" fill="#c0c7d1"/><rect x="${cx-20}" y="100" width="40" height="8" fill="#e6c34d"/><line x1="${cx-6}" y1="100" x2="${cx-6}" y2="84" stroke="${C.r}" stroke-width="3"/><line x1="${cx+6}" y1="100" x2="${cx+6}" y2="84" stroke="currentColor" stroke-width="3"/>`;
+else s=`<rect x="${cx-w/2}" y="${162-h}" width="${w}" height="${h}" rx="4" fill="${C.o}"/><rect x="${cx-w/2}" y="${162-h}" width="${w}" height="${h*.35}" rx="4" fill="#222"/><rect x="${cx-4}" y="${158-h}" width="8" height="5" fill="${C.gr}"/>`;
+return s+TC(cx,180,n,'font-weight="600" font-size="13"')+TC(cx,28,v,'font-weight="700" font-size="13" fill="'+C.b+'"')+TC(cx,46,m,'font-size="11"')}).join("")}`,"Common batteries. AAA, AA and D all push 1.5 V; bigger ones just last longer."),
+
+()=>FG(`<rect x="20" y="50" width="110" height="60" rx="10" fill="${C.g}"/>${TC(75,78,"2,000 mAh",'fill="#fff" font-weight="700"')}${TC(75,96,"battery",'fill="#fff" font-size="12"')}
+${TC(150,86,"÷",'font-size="26"')}<rect x="170" y="50" width="90" height="60" rx="10" fill="${C.b}"/>${TC(215,78,"100 mA",'fill="#fff" font-weight="700"')}${TC(215,96,"project",'fill="#fff" font-size="12"')}
+${TC(280,86,"=",'font-size="26"')}<rect x="298" y="50" width="90" height="60" rx="10" fill="${C.o}"/>${TC(343,78,"20 h",'fill="#fff" font-weight="700" font-size="18"')}${TC(343,96,"in theory",'fill="#fff" font-size="12"')}
+<rect x="20" y="140" width="368" height="22" rx="11" fill="var(--line)"/><rect x="20" y="140" width="294" height="22" rx="11" fill="${C.g}"><animate attributeName="width" values="368;294;294" dur="3s" repeatCount="indefinite"/></rect>${TX(30,156,"real life ≈ 80% → about 16 hours",'fill="#fff" font-size="13" font-weight="600"')}`,"Run time: mAh ÷ mA, then take about 80% for real life."),
+
+()=>FG(`${TC(100,22,"Series: volts add",'font-weight="600"')}${[0,1,2].map(i=>`<rect x="${35+i*45}" y="40" width="36" height="80" rx="5" fill="${C.o}"/><rect x="${35+i*45}" y="40" width="36" height="22" rx="5" fill="#222"/>${TC(53+i*45,140,"1.5 V",'font-size="12"')}`).join("")}${ARW(88,30,112,30)}
+<rect x="40" y="152" width="120" height="30" rx="15" fill="${C.b}"/>${TC(100,172,"= 4.5 V",'fill="#fff" font-weight="700"')}
+${TC(300,22,"Parallel: mAh adds",'font-weight="600"')}${[0,1].map(i=>`<rect x="${248+i*60}" y="40" width="40" height="80" rx="5" fill="${C.o}"/><rect x="${248+i*60}" y="40" width="40" height="22" rx="5" fill="#222"/>${TC(268+i*60,140,"1.5 V",'font-size="12"')}`).join("")}<path d="M268 36 V28 H328 V36 M268 124 V130 H328 V124" fill="none" stroke="currentColor" stroke-width="2"/>
+<rect x="236" y="152" width="128" height="30" rx="15" fill="${C.g}"/>${TC(300,172,"1.5 V, 2× mAh",'fill="#fff" font-weight="700"')}`,"Battery packs follow the series and parallel rules from Module 4."),
+
+()=>FG(`<line x1="40" y1="170" x2="380" y2="170" stroke="currentColor" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="currentColor" stroke-width="2"/>${TX(300,190,"time →",'font-size="12"')}
+${[[4.2,""],[3.3,""],[3.0,""]].map(([v])=>TX(6,170-(v-2.5)*80+4,v.toFixed(1),'font-size="11"')).join("")}
+<path d="M40 ${170-(4.2-2.5)*80} C 120 ${170-(3.9-2.5)*80}, 250 ${170-(3.7-2.5)*80}, 340 ${170-(3.0-2.5)*80}" fill="none" stroke="${C.o}" stroke-width="4"/>
+<line x1="40" y1="${170-(3.3-2.5)*80}" x2="320" y2="${170-(3.3-2.5)*80}" stroke="${C.g}" stroke-width="4"/>
+${TX(200,170-(3.85-2.5)*80,"battery sags",'font-size="13" fill="'+C.o+'" font-weight="600"')}${TX(60,170-(3.3-2.5)*80+20,"regulator output: steady 3.3 V",'font-size="13" fill="'+C.g+'" font-weight="600"')}
+${TX(300,170-(3.0-2.5)*80-6,"recharge!",'font-size="12"')}`,"A regulator turns a sagging battery voltage into a steady 3.3 V for the chips."),
+
+()=>FG(`${[["📌","No poking or crushing"],["⚡","Don't short red + black"],["🎈","Puffy? Stop, tell an adult"],["🔌","Right charger, hard surface"],["🚗","Not in a hot car"],["♻️","Recycle, never trash"]].map(([e,t],i)=>{const x=8+(i%3)*130,y=10+Math.floor(i/3)*95;return `${CARD(x,y,124,88)}<text x="${x+62}" y="${y+42}" text-anchor="middle" font-size="28">${e}</text>${TC(x+62,y+70,t,'font-size="11"')}`}).join("")}`,"LiPo safety rules at a glance.")
+],
+
+/* ===== 9 Sound ===== */
+[
+()=>FG(`<rect x="10" y="60" width="40" height="80" rx="6" fill="var(--chip)"/><path d="M50 70 L80 50 V150 L50 130Z" fill="${C.gr}"><animateTransform attributeName="transform" type="translate" values="0 0;4 0;0 0" dur=".5s" repeatCount="indefinite"/></path>
+${[...Array(12)].map((_,r)=>[...Array(22)].map((_,c)=>{const x=100+c*13,y=40+r*11;return `<circle cx="${x}" cy="${y}" r="2.4" fill="${C.b}"><animate attributeName="cx" values="${x};${x+5};${x}" dur="1s" begin="${(c*0.09).toFixed(2)}s" repeatCount="indefinite"/></circle>`}).join("")).join("")}
+${TC(240,186,"squash, stretch… the wave travels at 343 m/s",'font-size="12"')}`,"Sound is a vibration that squashes and stretches the air."),
+
+()=>FG(`${[["Low pitch",1.5,30,C.b],["High pitch",5,30,C.b],["Quiet",3,10,C.g],["Loud",3,40,C.g]].map(([n,f,a,c],i)=>{const x=8+(i%2)*197,y=8+Math.floor(i/2)*96;return `${CARD(x,y,188,88)}${TX(x+10,y+22,n,'font-weight="600" font-size="13"')}<path d="${sine(x+10,y+56,168,a*.65,f)}" fill="none" stroke="${c}" stroke-width="3"/>`}).join("")}`,"Frequency sets pitch (how squished the wave is). Amplitude sets loudness (how tall it is)."),
+
+()=>FG(`<path d="${sine(10,100,70,25,2)}" fill="none" stroke="${C.b}" stroke-width="3"/>${TC(45,160,"sound",'font-size="12"')}
+<rect x="96" y="50" width="8" height="100" rx="3" fill="${C.gr}"><animateTransform attributeName="transform" type="translate" values="0 0;5 0;0 0;-3 0;0 0" dur=".6s" repeatCount="indefinite"/></rect>${TC(100,170,"diaphragm",'font-size="12"')}
+${ARW(112,100,140,100)}<path d="M150 100 ${[...Array(20)].map((_,k)=>`L${150+k*5} ${100-25*Math.sin(k/2.5)}`).join(" ")}" fill="none" stroke="${C.o}" stroke-width="3"/>${TC(200,160,"changing voltage",'font-size="12"')}
+${ARW(252,100,276,100)}<rect x="282" y="58" width="110" height="84" rx="8" fill="var(--chip)"/><text x="337" y="92" text-anchor="middle" font-family="monospace" font-size="13" fill="#6ee7a8">512 731<animate attributeName="opacity" values="1;.3;1" dur="1s" repeatCount="indefinite"/></text><text x="337" y="112" text-anchor="middle" font-family="monospace" font-size="13" fill="#6ee7a8">288 −90</text>${TC(337,170,"numbers (MEMS mic)",'font-size="12"')}`,"A microphone turns air wobbles into voltage, and a MEMS mic turns that into numbers."),
+
+()=>FG(`<rect x="40" y="70" width="70" height="60" rx="6" fill="${C.gr}"/>${TC(75,104,"magnet",'fill="#fff" font-size="12"')}
+<g><rect x="110" y="78" width="40" height="44" rx="4" fill="#d9894a"/>${[0,1,2,3].map(i=>`<line x1="${114+i*10}" y1="78" x2="${114+i*10}" y2="122" stroke="#8b5a2b" stroke-width="2"/>`).join("")}<path d="M150 70 L240 30 V170 L150 130Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0;-4 0;0 0" dur=".4s" repeatCount="indefinite"/></g>
+${TX(98,160,"coil",'font-size="12"')}${TX(200,198,"cone",'font-size="12"')}
+${[0,1,2].map(i=>`<path d="M${280+i*30} 60 q20 40 0 80" fill="none" stroke="${C.b}" stroke-width="3"><animate attributeName="opacity" values="1;0" dur="1.2s" begin="${i*.4}s" repeatCount="indefinite"/></path>`).join("")}
+${TX(8,20,"current in the coil pushes and pulls on the magnet",'font-size="12"')}`,"A speaker: current makes the coil an electromagnet, so it pushes and pulls the cone."),
+
+()=>FG(`${[["½× speed: giant voice",1.5,C.b],["1× speed: normal",3,C.g],["2× speed: chipmunk!",6,C.r]].map(([n,f,c],i)=>`${TX(10,20+i*62,n,'font-weight="600" font-size="13"')}<path d="${sine(10,46+i*62,380,16,f,200)}" fill="none" stroke="${c}" stroke-width="3"/>`).join("")}`,"The speed trick: play the same numbers faster and every wave squeezes together, so the pitch goes up.")
+]
+];
+
+VIS.push(
+/* ===== 10 What is a microcontroller? ===== */
+[
+()=>FG(`${[["READ","buttons, sensors","🎛️",C.b,60],["DECIDE","your program","🧠",C.p,200],["CONTROL","lights, motors","💡",C.g,340]].map(([t,s,e,c,x])=>`<circle cx="${x}" cy="80" r="46" fill="${c}"/><text x="${x}" y="78" text-anchor="middle" font-size="26">${e}</text>${TC(x,104,t,'fill="#fff" font-weight="700" font-size="13"')}${TC(x,148,s,'font-size="12"')}`).join("")}
+${ARW(108,80,150,80)}${ARW(248,80,290,80)}<path d="M340 160 Q200 210 60 160" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>${TC(200,196,"…and again, forever",'font-size="12"')}
+<circle r="7" fill="${C.y}"><animateMotion dur="3s" repeatCount="indefinite" path="M60 34 H340 V160 Q200 210 60 160 Z"/></circle>`,"Every microcontroller runs the same loop: read the inputs, decide, control the outputs.","0 0 400 205"),
+
+()=>FG(`<rect x="70" y="20" width="260" height="160" rx="12" fill="var(--chip)"/>${[...Array(10)].map((_,i)=>`<rect x="${82+i*25}" y="8" width="10" height="12" fill="${C.gr}"/><rect x="${82+i*25}" y="180" width="10" height="12" fill="${C.gr}"/>`).join("")}
+${[["CPU","the thinker",C.p,84,30,112,66],["Clock","240 MHz",C.o,204,30,112,66],["Flash","program",C.b,84,104,72,66],["RAM","scratch",C.g,164,104,72,66],["Helpers","ADC, I2C",C.r,244,104,72,66]].map(([t,s,c,x,y,w,h])=>BOX(x,y,w,h,c,t,s)).join("")}
+${TX(4,14,"GPIO pins",'font-size="12"')}`,"What's inside the chip.","0 0 400 200"),
+
+()=>FG(`${CARD(8,10,186,180)}${CARD(206,10,186,180)}<text x="101" y="52" text-anchor="middle" font-size="30">🔲</text><text x="299" y="52" text-anchor="middle" font-size="30">💻</text>
+${TC(101,80,"Microcontroller",'font-weight="600"')}${TC(299,80,"Laptop",'font-weight="600"')}
+${[["no OS: just your code","Windows / macOS"],["starts instantly","boots in ~30 s"],["sips power (mW)","gulps power (W)"],["exact timing","many apps at once"]].map(([a,b],i)=>TC(101,106+i*22,a,'font-size="12"')+TC(299,106+i*22,b,'font-size="12"')).join("")}`,"Microcontroller vs. computer."),
+
+()=>FG(`${[["📝","Write","sketch.ino"],["⚙️","Compile","→ chip language"],["🔌","Upload","over USB"],["💾","Flash","saved for good"],["▶️","Run","forever!"]].map(([e,t,s],i)=>{const x=8+i*79;return `<rect x="${x}" y="50" width="70" height="90" rx="12" fill="${[C.b,C.p,C.gr,C.o,C.g][i]}"><animate attributeName="opacity" values="1;.4;.4;.4;.4;1" keyTimes="0;.2;.4;.6;.8;1" dur="5s" begin="${-5+i}s" repeatCount="indefinite"/></rect><text x="${x+35}" y="86" text-anchor="middle" font-size="24">${e}</text>${TC(x+35,110,t,'fill="#fff" font-weight="700" font-size="13"')}${TC(x+35,162,s,'font-size="11"')}${i<4?ARW(x+70,95,x+79,95,"currentColor",2):""}`}).join("")}
+${TC(200,30,"Clicking Upload does all of this",'font-weight="600"')}`,"From your code to a running board."),
+
+()=>FG(`${CARD(8,10,186,180)}${CARD(206,10,186,180)}${TC(101,34,"Voltage on a pin",'font-weight="600"')}${TC(299,34,"Current from a pin",'font-weight="600"')}
+<rect x="40" y="56" width="120" height="40" rx="10" fill="${C.g}"/>${TC(100,82,"3.3 V ✔",'fill="#fff" font-weight="700"')}<rect x="40" y="110" width="120" height="40" rx="10" fill="${C.r}"/>${TC(100,136,"5 V ✘ damage",'fill="#fff" font-weight="700"')}
+<rect x="230" y="56" width="140" height="40" rx="10" fill="${C.g}"/>${TC(300,82,"💡 LED ✔",'fill="#fff" font-weight="700"')}<rect x="230" y="110" width="140" height="40" rx="10" fill="${C.r}"/>${TC(300,136,"⚙️ motor ✘",'fill="#fff" font-weight="700"')}
+${TC(101,176,"most modern boards are 3.3 V",'font-size="11"')}${TC(299,176,"big loads need a driver or amp",'font-size="11"')}`,"Pins have limits: keep to 3.3 V and a few milliamps."),
+
+()=>FG(`${[["240 MHz","×2 cores",C.p],["512 KB","RAM (+ PSRAM)",C.g],["8 MB","flash",C.b],["Wi-Fi","+ Bluetooth",C.o]].map(([a,b,c],i)=>{const x=8+(i%2)*197,y=10+Math.floor(i/2)*95;return `<rect x="${x}" y="${y}" width="188" height="86" rx="14" fill="${c}"/>${TC(x+94,y+44,a,'fill="#fff" font-size="26" font-weight="700"')}${TC(x+94,y+68,b,'fill="#fff" font-size="13"')}`}).join("")}`,"An ESP32-S3 board by the numbers (flash size varies by board).")
+],
+
+/* ===== 11 Meet the maker boards ===== */
+[
+()=>FG(`${CARD(8,10,186,180)}${CARD(206,10,186,180)}${TC(101,34,"Microcontroller boards",'font-weight="600" font-size="13"')}${TC(299,34,"Single-board computers",'font-weight="600" font-size="13"')}
+<rect x="66" y="50" width="70" height="44" rx="6" fill="#1f6f43"/><rect x="88" y="60" width="26" height="24" fill="var(--chip)"/><rect x="250" y="48" width="100" height="56" rx="6" fill="#1f6f43"/>${[0,1,2].map(i=>`<rect x="${258+i*30}" y="60" width="22" height="20" fill="var(--chip)"/>`).join("")}
+${["one program","starts instantly","tiny power","Arduino, Pico, ESP32"].map((t,i)=>TC(101,118+i*18,t,'font-size="12"')).join("")}${["runs Linux","screen, camera, apps","needs more power","Raspberry Pi 5"].map((t,i)=>TC(299,124+i*18,t,'font-size="12"')).join("")}`,"The two big families of maker boards."),
+
+()=>FG(`${TX(8,18,"Speed (MHz, one core)",'font-weight="600" font-size="13"')}${[["Uno R4",48],["micro:bit",64],["Pico 2",150],["ESP32-S3",240],["Pi 5",2400]].map(([n,v],i)=>{const w=Math.log10(v)/Math.log10(2400)*260;return `${TX(8,40+i*30,n,'font-size="12"')}<rect x="80" y="${27+i*30}" width="${w.toFixed(0)}" height="18" rx="5" fill="${i===4?C.r:C.b}"/>${TX(86+w,41+i*30,v.toLocaleString(),'font-size="12" font-weight="600"')}`}).join("")}${TC(200,194,"bar lengths use a log scale: each step is about 10×",'font-size="11"')}`,"How fast the boards are. The Raspberry Pi 5 is a whole computer, so it's in another league."),
+
+()=>FG(`${[["Arduino Uno","📚","tutorials & shields"],["Pico 2","🐍","cheap, fast, Python"],["micro:bit","🎮","LEDs + sensors built in"],["ESP32","📶","Wi-Fi, sound, power"],["Pi 5","🖥️","camera, AI, apps"],["Feather","🔋","battery charger built in"]].map(([n,e,s],i)=>{const x=8+(i%3)*130,y=10+Math.floor(i/3)*95;return `${CARD(x,y,124,88)}<text x="${x+62}" y="${y+36}" text-anchor="middle" font-size="24">${e}</text>${TC(x+62,y+58,n,'font-weight="600" font-size="13"')}${TC(x+62,y+76,s,'font-size="11"')}`}).join("")}`,"Each board's superpower."),
+
+()=>FI("pickb",`<div class="vq"><p><b>1.</b> Does it need a camera, apps, or AI?</p>${BTNS(["Yes","No"],"vbtn a")}<p><b>2.</b> Does it need Wi-Fi or Bluetooth?</p>${BTNS(["Yes","No"],"vbtn b")}<p><b>3.</b> Is it a first-ever project for a beginner?</p>${BTNS(["Yes","No"],"vbtn c")}</div><div class="vpick" aria-live="polite">Answer the questions to get a suggestion.</div>`,"Try it: how an engineer might choose a board.")
+],
+
+/* ===== 12 Digital, analog and binary ===== */
+[
+()=>FG(`${CARD(8,10,186,170)}${CARD(206,10,186,170)}${TC(101,32,"Digital: only 2 states",'font-weight="600" font-size="13"')}${TC(299,32,"Analog: smooth",'font-weight="600" font-size="13"')}
+<path d="M20 140 H50 V60 H90 V140 H110 V60 H130 V140 H182" fill="none" stroke="${C.b}" stroke-width="4"/>${TX(18,56,"1",'font-size="12"')}${TX(18,156,"0",'font-size="12"')}
+<path d="${sine(218,100,164,40,1.5)}" fill="none" stroke="${C.o}" stroke-width="4"/>${TC(101,172,"button, on/off",'font-size="12"')}${TC(299,172,"dimmer, sound, temperature",'font-size="12"')}`,"The real world is analog. Computers are digital."),
+
+()=>FG(`${[128,64,32,16,8,4,2,1].map((v,i)=>{const on=[0,0,1,1,1,0,1,0][i],x=10+i*48;return `<rect x="${x}" y="40" width="42" height="56" rx="8" fill="${on?C.y:"var(--card)"}" stroke="currentColor" stroke-width="2"/>${TC(x+21,76,on,'font-size="24" font-weight="700"')}${TC(x+21,30,v,'font-size="12"')}`}).join("")}
+${TC(200,130,"32 + 16 + 8 + 2 = 58",'font-size="20" font-weight="700"')}${TC(200,160,"Each place is worth double the one to its right",'font-size="12"')}${TC(200,182,"8 bits = 1 byte → 0 to 255",'font-size="12"')}`,"Binary place values: add up the places that are on."),
+
+()=>FG(`<rect x="30" y="20" width="340" height="50" rx="12" fill="var(--chip)"/>${TC(200,54,"0x3A",'fill="#6ee7a8" font-size="28" font-weight="700"')}
+${ARW(130,74,110,96)}${ARW(270,74,290,96)}
+<rect x="30" y="100" width="160" height="44" rx="10" fill="${C.b}"/>${TC(110,128,"3 → 0011",'fill="#fff" font-weight="700" font-size="16"')}<rect x="210" y="100" width="160" height="44" rx="10" fill="${C.p}"/>${TC(290,128,"A → 1010",'fill="#fff" font-weight="700" font-size="16"')}
+${TC(200,178,"3 × 16 + 10 = 58   ·   each hex digit = 4 bits",'font-size="13"')}`,"Hex is shorthand for binary: two hex digits make a byte."),
+
+()=>FI("adc",`<svg viewBox="0 0 400 140" role="img" aria-label="An ADC turning a voltage into a number">
+<rect x="20" y="20" width="40" height="100" rx="8" fill="var(--line)"/><rect class="lvl" x="20" y="70" width="40" height="50" rx="8" fill="${C.o}"/>${TC(40,136,"voltage",'font-size="12"')}
+${ARW(70,70,130,70)}<rect x="140" y="40" width="90" height="60" rx="10" fill="${C.p}"/>${TC(185,68,"ADC",'fill="#fff" font-weight="700"')}${TC(185,86,"12-bit",'fill="#fff" font-size="12"')}${ARW(236,70,270,70)}
+<rect x="276" y="40" width="110" height="60" rx="10" fill="var(--chip)"/><text class="num" x="331" y="78" text-anchor="middle" font-family="monospace" font-size="22" font-weight="700" fill="#6ee7a8"></text>${TC(331,136,"0 to 4095",'font-size="12"')}</svg>
+${SL("v","Voltage",0,3.3,1.65,.01)}`,"Try it: the ADC turns 0–3.3 V into a number from 0 to 4095."),
+
+()=>FG(`${[["16,000","samples/sec",C.b],["× 2 bytes","per sample",C.p],["= 32,000","bytes/sec",C.o],["≈ 1.9 MB","per minute",C.g]].map(([a,b,c],i)=>{const x=8+i*98;return `<rect x="${x}" y="40" width="90" height="90" rx="14" fill="${c}"/>${TC(x+45,82,a,'fill="#fff" font-size="16" font-weight="700"')}${TC(x+45,104,b,'fill="#fff" font-size="11"')}`}).join("")}
+${TC(200,24,"How big is a voice recording?",'font-weight="600"')}${TC(200,166,"Holds sounds up to 8,000 Hz: plenty for voices",'font-size="12"')}`,"Recording sound is just storing lots of numbers.")
+],
+
+/* ===== 13 PWM ===== */
+[
+()=>FG(`<path d="M20 120 H60 V50 H100 V120 H140 V50 H180 V120 H220 V50 H260 V120 H300 V50 H340 V120 H380" fill="none" stroke="${C.b}" stroke-width="3"/>
+<circle cx="200" cy="170" r="16" fill="${C.r}"><animate attributeName="opacity" values="1;.1;1" dur=".25s" repeatCount="indefinite"/></circle>${TX(226,175,"too fast to see: looks dim",'font-size="12"')}
+${TX(20,40,"3.3 V",'font-size="11"')}${TX(20,138,"0 V",'font-size="11"')}`,"PWM: switching on and off so fast that it looks in-between."),
+
+()=>FG(`${[[25,"0.8 V"],[50,"1.65 V"],[75,"2.5 V"]].map(([d,v],i)=>{const y=22+i*62,w=70;let p=`M20 ${y+36}`;for(let k=0;k<4;k++){const x=20+k*w;p+=` H${x} V${y} H${x+w*d/100} V${y+36}`}p+=" H300";return `<path d="${p}" fill="none" stroke="${C.b}" stroke-width="3"/>${TX(306,y+14,d+"% duty",'font-size="12" font-weight="600"')}${TX(306,y+32,"≈ "+v,'font-size="12"')}<circle cx="380" cy="${y+18}" r="13" fill="${C.r}" opacity="${(d/100).toFixed(2)}"/>`}).join("")}`,"Duty cycle: the more of each cycle the pin is on, the brighter it looks.","0 0 400 200"),
+
+()=>FG(`<rect x="20" y="70" width="360" height="24" rx="12" fill="url(#pwmg)"/><defs><linearGradient id="pwmg"><stop offset="0" stop-color="#3a0d0a"/><stop offset="1" stop-color="${C.r}"/></linearGradient></defs>
+${[[0,"0","off"],[128,"128","≈ 50%"],[255,"255","always on"]].map(([v,t,s])=>{const x=20+v/255*360;return `<line x1="${x}" y1="62" x2="${x}" y2="102" stroke="currentColor" stroke-width="2"/>${TC(Math.min(370,Math.max(30,x)),50,t,'font-weight="700"')}${TC(Math.min(360,Math.max(40,x)),122,s,'font-size="12"')}`}).join("")}
+<rect x="70" y="146" width="260" height="36" rx="8" fill="var(--chip)"/><text x="200" y="169" text-anchor="middle" font-family="monospace" font-size="14" fill="#6ee7a8">analogWrite(pin, 128);</text>`,"analogWrite takes 0 to 255 (that's 8 bits)."),
+
+()=>FG(`${[["💡","LED brightness"],["⚙️","Motor speed"],["🦾","Servo angle"],["🔊","Class-D amp"]].map(([e,t],i)=>{const x=8+i*98;return `${CARD(x,10,90,120)}<text x="${x+45}" y="56" text-anchor="middle" font-size="30">${e}</text>${TC(x+45,100,t,'font-size="12" font-weight="600"')}`}).join("")}
+${TX(20,160,"Servo: pulse width sets the angle",'font-size="12" font-weight="600"')}<path d="M20 190 H60 V172 H80 V190 H200 V172 H240 V190 H380" fill="none" stroke="${C.p}" stroke-width="3"/>${TX(86,186,"1 ms = 0°",'font-size="11"')}${TX(246,186,"2 ms = 180°",'font-size="11"')}`,"Four things PWM controls.","0 0 400 200"),
+
+()=>FG(`<line x1="40" y1="170" x2="370" y2="170" stroke="currentColor" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="currentColor" stroke-width="2"/>${TX(290,190,"PWM value →",'font-size="12"')}${TX(46,22,"looks this bright ↑",'font-size="12"')}
+<path d="M40 170 L370 20" stroke="${C.gr}" stroke-width="3" stroke-dasharray="6 5"/><path d="M40 170 Q140 40 370 20" stroke="${C.r}" stroke-width="4" fill="none"/><path d="M40 170 Q300 160 370 20" stroke="${C.g}" stroke-width="4" fill="none"/>
+${TX(118,70,"how your eye sees a straight ramp",'font-size="12" fill="'+C.r+'"')}${TX(220,150,"gamma curve fixes it",'font-size="12" fill="'+C.g+'"')}`,"Eyes aren't fair: dim changes look bigger, so smooth fades use a curve.")
+],
+
+/* ===== 14 How boards talk ===== */
+[
+()=>FG(`${TX(10,40,"clock",'font-size="12" font-weight="600"')}<path d="M60 50 ${[...Array(10)].map((_,k)=>`H${60+k*32} V30 H${76+k*32} V50`).join(" ")} H380" fill="none" stroke="${C.o}" stroke-width="3"/>
+${TX(10,110,"data",'font-size="12" font-weight="600"')}<path d="M60 120 ${[1,0,1,1,0,0,1,0,1,1].map((b,k)=>`V${b?100:120} H${92+k*32}`).join(" ")}" fill="none" stroke="${C.b}" stroke-width="3"/>
+${[1,0,1,1,0,0,1,0,1,1].map((b,k)=>TC(76+k*32,146,b,'font-weight="700"')).join("")}
+<rect x="60" y="20" width="32" height="130" fill="${C.y}" opacity=".25"><animateTransform attributeName="transform" type="translate" values="0;32;64;96;128;160;192;224;256;288" dur="4s" calcMode="discrete" repeatCount="indefinite"/></rect>
+${TC(200,182,"each clock tick says “read the next bit now”",'font-size="12"')}`,"Serial communication: one bit at a time, timed by a clock."),
+
+()=>FG(`<line x1="20" y1="60" x2="390" y2="60" stroke="${C.b}" stroke-width="4"/><line x1="20" y1="80" x2="390" y2="80" stroke="${C.o}" stroke-width="4"/>${TX(330,54,"SDA",'font-size="12" fill="'+C.b+'"')}${TX(330,96,"SCL",'font-size="12" fill="'+C.o+'"')}
+<rect x="10" y="100" width="80" height="60" rx="10" fill="${C.p}"/>${TC(50,126,"controller",'fill="#fff" font-size="12" font-weight="600"')}${TC(50,144,"(your board)",'fill="#fff" font-size="11"')}<line x1="40" y1="60" x2="40" y2="100" stroke="${C.b}" stroke-width="3"/><line x1="60" y1="80" x2="60" y2="100" stroke="${C.o}" stroke-width="3"/>
+${[["Screen","0x3C"],["Buttons","0x3A"],["Sensor","0x44"]].map(([n,a],i)=>{const x=120+i*92;return `<line x1="${x+25}" y1="60" x2="${x+25}" y2="110" stroke="${C.b}" stroke-width="3"/><line x1="${x+45}" y1="80" x2="${x+45}" y2="110" stroke="${C.o}" stroke-width="3"/><rect x="${x}" y="110" width="74" height="54" rx="10" fill="${C.gr}">${i===1?`<animate attributeName="fill" values="${C.gr};${C.g};${C.g};${C.gr}" keyTimes="0;.45;.8;1" dur="3s" repeatCount="indefinite"/>`:""}</rect>${TC(x+37,134,n,'fill="#fff" font-size="12" font-weight="600"')}${TC(x+37,152,a,'fill="#fff" font-size="12"')}`}).join("")}
+<g><rect x="0" y="22" width="88" height="24" rx="12" fill="${C.y}"/>${TC(44,39,"hey 0x3A!",'font-size="12" font-weight="700" fill="#16191f"')}<animateTransform attributeName="transform" type="translate" values="10 0;190 0;190 0" keyTimes="0;.45;1" dur="3s" repeatCount="indefinite"/></g>`,"I2C: one shared pair of wires. Only the device whose address is called answers."),
+
+()=>FG(`${TC(200,20,"SPI: more wires, much faster",'font-weight="600"')}<rect x="10" y="40" width="80" height="130" rx="10" fill="${C.p}"/>${TC(50,110,"controller",'fill="#fff" font-size="12" font-weight="600"')}
+${[["SCK",C.o,52],["MOSI / COPI",C.b,72],["MISO / CIPO",C.g,92]].map(([n,c,y])=>`<line x1="90" y1="${y}" x2="390" y2="${y}" stroke="${c}" stroke-width="3"/>${TX(96,y-4,n,'font-size="11" fill="'+c+'"')}`).join("")}
+${[["SD card",250,0],["Screen",350,1]].map(([n,x,i])=>`${[52,72,92].map((y,j)=>`<circle cx="${x-14+j*14}" cy="${y}" r="3.5" fill="currentColor"/><line x1="${x-14+j*14}" y1="${y}" x2="${x-14+j*14}" y2="140" stroke="var(--soft)" stroke-width="1.5"/>`).join("")}<path d="M90 ${120+i*18} H${x+28} V140" fill="none" stroke="${C.r}" stroke-width="3"/><rect x="${x-34}" y="140" width="72" height="40" rx="8" fill="${C.gr}"/>${TC(x+2,165,n,'fill="#fff" font-size="12" font-weight="600"')}`).join("")}
+${TX(96,114,"CS (one each)",'font-size="11" fill="'+C.r+'"')}`,"SPI: shared clock and data lines, plus a chip-select wire for each device.","0 0 400 190"),
+
+()=>FG(`${TX(8,32,"BCLK",'font-size="12" font-weight="600" fill="'+C.o+'"')}<path d="M70 40 ${[...Array(16)].map((_,k)=>`H${70+k*20} V24 H${80+k*20} V40`).join(" ")} H390" fill="none" stroke="${C.o}" stroke-width="2.5"/>
+${TX(8,82,"LRCLK",'font-size="12" font-weight="600" fill="'+C.p+'"')}<path d="M70 90 V70 H230 V90 H390" fill="none" stroke="${C.p}" stroke-width="2.5"/>${TC(150,64,"left ear",'font-size="11"')}${TC(310,104,"right ear",'font-size="11"')}
+${TX(8,140,"DATA",'font-size="12" font-weight="600" fill="'+C.b+'"')}<path d="M70 150 ${[1,0,1,1,0,1,0,0,1,1,0,1,0,1,1,0].map((b,k)=>`V${b?130:150} H${90+k*20}`).join(" ")}" fill="none" stroke="${C.b}" stroke-width="2.5"/>
+${TC(200,186,"16,000 samples every second, nonstop",'font-size="12"')}`,"I2S is made for sound: a bit clock, a left/right clock and a data line."),
+
+()=>FG(`<rect x="10" y="60" width="90" height="70" rx="10" fill="#1f6f43"/>${TC(55,100,"board",'fill="#fff" font-weight="600"')}<path d="M100 95 C 140 95, 140 140, 180 140" fill="none" stroke="currentColor" stroke-width="5"/>${TX(110,160,"USB",'font-size="12"')}
+<rect x="180" y="30" width="210" height="140" rx="10" fill="var(--chip)"/><rect x="180" y="30" width="210" height="22" rx="10" fill="${C.gr}"/>${TX(190,46,"Serial Monitor",'font-size="12" fill="#fff"')}
+${["knob = 512","knob = 530","button pressed!","volume = 180"].map((t,i)=>`<text x="192" y="${76+i*22}" font-family="monospace" font-size="13" fill="#6ee7a8" opacity="0">${t}<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(i/4).toFixed(2)};${(i/4+.01).toFixed(2)};1" dur="4s" repeatCount="indefinite"/></text>`).join("")}`,"UART: Serial.println() messages travel to the Serial Monitor on your computer.")
+],
+
+/* ===== 15 Code basics ===== */
+[
+()=>FG(`<rect x="150" y="6" width="100" height="32" rx="16" fill="${C.gr}"/>${TC(200,27,"power on",'fill="#fff" font-size="13"')}${ARW(200,38,200,56)}
+<rect x="120" y="58" width="160" height="40" rx="10" fill="${C.b}"/>${TC(200,78,"setup()",'fill="#fff" font-weight="700"')}${TC(200,92,"runs once",'fill="#fff" font-size="11"')}${ARW(200,98,200,116)}
+<rect x="120" y="118" width="160" height="40" rx="10" fill="${C.g}"/>${TC(200,138,"loop()",'fill="#fff" font-weight="700"')}${TC(200,152,"runs forever",'fill="#fff" font-size="11"')}
+<path d="M280 138 H330 V184 H70 V138 H120" fill="none" stroke="${C.g}" stroke-width="3"/><circle r="6" fill="${C.y}"><animateMotion dur="1.6s" repeatCount="indefinite" path="M120 138 H280 H330 V184 H70 V138 H120"/></circle>${TX(336,166,"again!",'font-size="12"')}`,"Every sketch: setup() once, then loop() again and again."),
+
+()=>FG(`${[["int","brightness","20",C.b],["float","volts","3.3",C.p],["bool","recording","false",C.o]].map(([t,n,v,c],i)=>{const x=10+i*130;return `<path d="M${x} 60 l20 -20 h80 l20 20z" fill="${c}" opacity=".7"/><rect x="${x}" y="60" width="120" height="80" rx="6" fill="${c}"/>${TC(x+60,98,v,'fill="#fff" font-size="22" font-weight="700"')}<rect x="${x+10}" y="148" width="100" height="26" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>${TC(x+60,166,n,'font-size="13" font-weight="600"')}${TC(x+60,30,t,'font-size="13" font-weight="700" fill="'+c+'"')}`}).join("")}`,"Variables are labeled boxes: a type, a name and a value inside."),
+
+()=>FI("ifel",`<svg viewBox="0 0 400 170" role="img" aria-label="An if/else decision flowchart">
+<path d="M200 10 L270 50 L200 90 L130 50Z" fill="${C.p}"/>${TC(200,48,"volume",'fill="#fff" font-size="12" font-weight="600"')}${TC(200,64,"> 200?",'fill="#fff" font-size="12" font-weight="600"')}
+<path class="py" d="M270 50 H330 V110" fill="none" stroke="currentColor" stroke-width="3"/><path class="pn" d="M130 50 H70 V110" fill="none" stroke="currentColor" stroke-width="3"/>${TX(290,42,"yes",'font-size="12"')}${TX(86,42,"no",'font-size="12"')}
+<rect class="by" x="270" y="110" width="120" height="50" rx="10" fill="${C.r}"/>${TC(330,132,"volume = 200",'fill="#fff" font-size="12" font-weight="600"')}${TC(330,148,"(don't go too loud)",'fill="#fff" font-size="11"')}
+<rect class="bn" x="10" y="110" width="120" height="50" rx="10" fill="${C.g}"/>${TC(70,140,"keep it as is",'fill="#fff" font-size="12" font-weight="600"')}</svg>
+${SL("v","volume",0,255,120)}`,"Try it: slide the volume and watch which path the if takes."),
+
+()=>FG(`<rect x="10" y="10" width="180" height="180" rx="10" fill="var(--chip)"/>${["for (i=0; i<3; i++) {","  blink();","}"].map((t,k)=>`<text x="20" y="${40+k*22}" font-family="monospace" font-size="12" fill="#e5e7eb" xml:space="preserve">${t}</text>`).join("")}
+${[0,1,2].map(k=>`<text x="30" y="${120+k*22}" font-family="monospace" font-size="13" fill="#6ee7a8" opacity="0">i = ${k} → blink<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;${(k/3).toFixed(2)};${(k/3+.02).toFixed(2)};.95;1" dur="3s" repeatCount="indefinite"/></text>`).join("")}
+<rect x="230" y="40" width="160" height="110" rx="10" fill="${C.b}"/>${TC(310,66,"void blink()",'fill="#fff" font-family="monospace" font-size="13" font-weight="700"')}${TC(310,90,"LED on, wait",'fill="#fff" font-size="12"')}${TC(310,108,"LED off, wait",'fill="#fff" font-size="12"')}
+<circle cx="310" cy="132" r="9" fill="${C.y}"><animate attributeName="opacity" values="1;.1;1" dur="1s" repeatCount="indefinite"/></circle>${ARW(190,60,226,80)}${TX(194,52,"calls",'font-size="11"')}`,"A for loop repeats; a function is a reusable chunk of code."),
+
+()=>FG(`${TX(10,24,"delay(): the board freezes",'font-weight="600" font-size="13" fill="'+C.r+'"')}<rect x="10" y="34" width="380" height="30" rx="6" fill="var(--line)"/><rect x="60" y="34" width="220" height="30" rx="6" fill="${C.r}" opacity=".8"/>${TC(170,54,"delay(2000)… zzz",'fill="#fff" font-size="12" font-weight="600"')}
+${[120,200].map(x=>`<text x="${x}" y="88" text-anchor="middle" font-size="16">👆</text>${TC(x,104,"missed!",'font-size="11" fill="'+C.r+'"')}`).join("")}
+${TX(10,134,"millis(): keeps checking",'font-weight="600" font-size="13" fill="'+C.g+'"')}<rect x="10" y="144" width="380" height="30" rx="6" fill="var(--line)"/>${[...Array(19)].map((_,k)=>`<rect x="${14+k*20}" y="148" width="12" height="22" rx="3" fill="${C.g}"/>`).join("")}
+${[120,200].map(x=>`<text x="${x}" y="194" text-anchor="middle" font-size="12" fill="${C.g}">✔ caught</text>`).join("")}`,"delay() stops everything. millis() lets the board keep watching buttons while it waits.","0 0 400 200"),
+
+()=>FG(`<rect x="10" y="10" width="380" height="110" rx="10" fill="var(--chip)"/>${["7   int vol = 20","8   vol = vol + 5","9   Serial.println(vol)"].map((t,k)=>`<text x="20" y="${38+k*24}" font-family="monospace" font-size="13" fill="#e5e7eb" xml:space="preserve">${t}</text>`).join("")}
+<rect x="14" y="20" width="372" height="24" rx="4" fill="${C.r}" opacity=".3"><animate attributeName="opacity" values=".1;.45;.1" dur="1.5s" repeatCount="indefinite"/></rect>
+<rect x="10" y="130" width="380" height="60" rx="10" fill="#3a0d0a"/><text x="20" y="156" font-family="monospace" font-size="12" fill="#ff9b8f">sketch.ino:7: error: expected ';'</text><text x="20" y="176" font-family="monospace" font-size="12" fill="#ff9b8f">before 'vol'</text>${TX(300,176,"← line 7!",'font-size="12" fill="#ff9b8f" font-weight="600"')}`,"Read the first error: it tells you the line. Here, line 7 is missing its semicolon.")
+],
+
+/* ===== 16 Tools and safe building ===== */
+[
+()=>FI("bbx",`<svg viewBox="0 0 400 190" role="img" aria-label="A breadboard with the hidden metal strips shown">
+<rect x="10" y="8" width="380" height="176" rx="10" fill="#f4f1e8" stroke="#cfc8b4" stroke-width="2"/><line x1="20" y1="30" x2="380" y2="30" stroke="${C.r}" stroke-width="2"/><line x1="20" y1="162" x2="380" y2="162" stroke="${C.b}" stroke-width="2"/>
+<rect x="20" y="93" width="360" height="8" fill="#e2dccb"/>
+<g class="strips"></g>
+${[...Array(12)].map((_,c)=>[...Array(10)].map((_,r)=>{const x=36+c*30,y=r<5?42+r*10:107+(r-5)*10;return `<rect class="h" data-c="${c}" data-r="${r}" x="${x-5}" y="${y-4}" width="10" height="8" rx="2" fill="#3b3b3b" style="cursor:pointer"/>`}).join("")).join("")}
+${[0,1].map(t=>[...Array(12)].map((_,c)=>`<rect class="h" data-c="${c}" data-r="${t?11:10}" x="${31+c*30}" y="${t?148:16}" width="10" height="8" rx="2" fill="#3b3b3b" style="cursor:pointer"/>`).join("")).join("")}</svg>
+<p class="vout small" aria-live="polite">Tap any hole to light up the holes connected to it underneath.</p>`,"Try it: X-ray vision for a breadboard."),
+
+()=>FG(`${TX(10,24,"Male-to-male",'font-size="12" font-weight="600"')}<path d="M30 46 H170" stroke="${C.r}" stroke-width="6" stroke-linecap="round"/><rect x="10" y="42" width="20" height="8" fill="${C.gr}"/><rect x="170" y="42" width="20" height="8" fill="${C.gr}"/>
+${TX(210,24,"Female-to-male",'font-size="12" font-weight="600"')}<path d="M240 46 H370" stroke="${C.b}" stroke-width="6" stroke-linecap="round"/><rect x="214" y="38" width="26" height="16" rx="2" fill="var(--chip)"/><rect x="370" y="42" width="20" height="8" fill="${C.gr}"/>
+${TX(10,90,"Solid (breadboards)",'font-size="12" font-weight="600"')}<rect x="10" y="100" width="150" height="14" rx="7" fill="${C.g}"/><rect x="160" y="103" width="30" height="8" fill="#d9894a"/>
+${TX(210,90,"Stranded (flexible)",'font-size="12" font-weight="600"')}<rect x="210" y="100" width="130" height="14" rx="7" fill="${C.o}"/>${[0,1,2,3,4].map(i=>`<line x1="340" y1="${102+i*2.5}" x2="${366+i*3}" y2="${98+i*5}" stroke="#d9894a" stroke-width="1.5"/>`).join("")}
+${TX(10,150,"Screw terminal: strip 5–6 mm, twist, push in, tighten, tug",'font-size="12" font-weight="600"')}<rect x="10" y="160" width="120" height="12" rx="6" fill="${C.r}"/><path d="M130 166 H160" stroke="#d9894a" stroke-width="7"/><path d="M130 158 v16 M160 158 v16" stroke="currentColor" stroke-dasharray="2 2"/>${TX(132,190,"5–6 mm",'font-size="11"')}<rect x="200" y="152" width="44" height="30" rx="4" fill="${C.b}"/><circle cx="222" cy="167" r="8" fill="${C.gr}"/><line x1="216" y1="167" x2="228" y2="167" stroke="#fff" stroke-width="2"><animateTransform attributeName="transform" type="rotate" values="0 222 167;90 222 167;90 222 167" dur="2s" repeatCount="indefinite"/></line>`,"Jumper wires, solid vs. stranded, and how to use a screw terminal.","0 0 400 200"),
+
+()=>FG(`<rect x="120" y="6" width="160" height="188" rx="18" fill="${C.y}"/><rect x="138" y="20" width="124" height="44" rx="6" fill="#c8d6c0"/><text x="250" y="52" text-anchor="end" font-family="monospace" font-size="24" font-weight="700" fill="#16191f">3.92</text>
+<circle cx="200" cy="112" r="34" fill="var(--chip)"/><line x1="200" y1="112" x2="178" y2="88" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${TX(156,80,"V⎓",'font-size="11" fill="#16191f" font-weight="700"')}${TX(222,80,"Ω",'font-size="12" fill="#16191f" font-weight="700"')}${TX(232,124,"🔊",'font-size="11"')}${TX(156,152,"A",'font-size="11" fill="#e0372b" font-weight="700"')}
+${[["A",150,C.r],["COM",200,"#111"],["VΩ",250,C.r]].map(([n,x,c])=>`<circle cx="${x}" cy="172" r="9" fill="${c}"/>${TC(x,160+38,n,'font-size="10" fill="#16191f" font-weight="700"')}`).join("")}
+<path d="M200 172 C 180 210, 80 200, 60 150" fill="none" stroke="#111" stroke-width="4"/><path d="M250 172 C 280 210, 340 200, 350 150" fill="none" stroke="${C.r}" stroke-width="4"/>
+${TX(4,140,"black → COM",'font-size="12" font-weight="600"')}${TX(300,140,"red → VΩ",'font-size="12" font-weight="600"')}${TX(300,30,"never A",'font-size="12" font-weight="600" fill="'+C.r+'"')}${TX(300,46,"(adults only)",'font-size="11" fill="'+C.r+'"')}`,"A multimeter: black probe in COM, red in VΩ. Leave the A socket alone."),
+
+()=>FG(`${[["Good","shiny volcano",C.g,"M30 140 L60 80 Q70 70 80 80 L110 140Z"],["Too much","big round blob",C.o,"M30 140 Q20 70 70 66 Q120 70 110 140Z"],["Cold joint","dull, lumpy",C.r,"M34 140 Q44 110 56 120 Q66 96 78 118 Q92 104 106 140Z"]].map(([n,s,c,p],i)=>`<g transform="translate(${i*130} 0)">${CARD(4,10,122,180)}<rect x="20" y="140" width="100" height="10" fill="#c8a24a"/><rect x="66" y="40" width="8" height="110" fill="${C.gr}"/><path d="${p}" fill="#c9ced6" stroke="#8b93a0" stroke-width="2"/>${TC(65,30,n,'font-weight="700" fill="'+c+'"')}${TC(65,174,s,'font-size="12"')}</g>`).join("")}`,"Good and bad solder joints."),
+
+()=>FG(`${[["🥽","Glasses on"],["🔌","Power off to rewire"],["🔋","Battery last"],["🔥","Iron in its stand"],["🥤","No drinks"],["🧹","Tidy scraps"]].map(([e,t],i)=>{const x=8+(i%3)*130,y=10+Math.floor(i/3)*95;return `${CARD(x,y,124,88)}<text x="${x+62}" y="${y+44}" text-anchor="middle" font-size="30">${e}</text>${TC(x+62,y+72,t,'font-size="12" font-weight="600"')}`}).join("")}`,"Bench safety rules.")
+],
+
+/* ===== 17 Design like an engineer ===== */
+[
+()=>FI("steps",`<div class="vsteps">${["Ask","Imagine","Plan","Create","Test","Improve"].map((s,i)=>`<button class="vbtn" data-k="${i}">${i+1}. ${s}</button>`).join("")}</div><div class="vcard" aria-live="polite"></div>`,"Try it: step through the design process with the Plant Buddy."),
+
+()=>FG(`${CARD(8,10,186,180)}${CARD(206,10,186,180)}${TC(101,34,"Criteria: success looks like…",'font-weight="600" font-size="12" fill="'+C.g+'"')}${TC(299,34,"Constraints: limits",'font-weight="600" font-size="12" fill="'+C.r+'"')}
+${["waters when soil is dry","runs a week on batteries","never spills"].map((t,i)=>`<rect x="20" y="${48+i*44}" width="162" height="36" rx="6" fill="#fde68a" transform="rotate(${[-2,1.5,-1][i]} 101 ${66+i*44})"/>${TC(101,71+i*44,t,'font-size="12" fill="#16191f"')}`).join("")}
+${["budget","the fair date!","tools we have"].map((t,i)=>`<rect x="218" y="${48+i*44}" width="162" height="36" rx="6" fill="#fecaca" transform="rotate(${[1.5,-2,1][i]} 299 ${66+i*44})"/>${TC(299,71+i*44,t,'font-size="12" fill="#16191f"')}`).join("")}`,"Requirements say what success looks like. Constraints are the limits."),
+
+()=>FG(`${[["Block diagram","for explaining"],["Wiring diagram","for building"],["Schematic","standard symbols"],["BOM","parts + prices"]].map(([n,s],i)=>{const x=8+(i%2)*197,y=8+Math.floor(i/2)*96;return `${CARD(x,y,188,88)}${TX(x+10,y+20,n,'font-weight="600" font-size="13"')}${TX(x+10,y+80,s,'font-size="11"')}`}).join("")}
+<rect x="22" y="36" width="40" height="24" rx="5" fill="${C.b}"/><rect x="82" y="36" width="40" height="24" rx="5" fill="${C.p}"/><rect x="142" y="36" width="40" height="24" rx="5" fill="${C.g}"/>${ARW(62,48,80,48,"currentColor",2)}${ARW(122,48,140,48,"currentColor",2)}
+<rect x="220" y="34" width="34" height="28" rx="3" fill="#1f6f43"/><rect x="330" y="34" width="40" height="28" rx="3" fill="${C.gr}"/><path d="M254 40 C 290 40, 290 44, 330 44" stroke="${C.r}" stroke-width="2.5" fill="none"/><path d="M254 56 C 290 56, 290 52, 330 52" stroke="${C.b}" stroke-width="2.5" fill="none"/>
+<path d="M22 150 h20 l4 -8 l8 16 l8 -16 l8 16 l4 -8 h20 m0 -12 v24 m6 -18 v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M120 140 l14 10 l-14 10z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="134" y1="140" x2="134" y2="160" stroke="currentColor" stroke-width="2"/>
+${["sensor ...... $3","pump ........ $6","board ...... $12"].map((t,k)=>`<text x="218" y="${138+k*16}" font-family="monospace" font-size="11" fill="currentColor" xml:space="preserve">${t}</text>`).join("")}`,"Four diagrams engineers use."),
+
+()=>FG(`${CARD(8,10,384,180)}${["Test","Expected","Result"].map((h,i)=>TX([20,140,300][i],34,h,'font-weight="700" font-size="13"')).join("")}<line x1="16" y1="42" x2="384" y2="42" stroke="var(--line)" stroke-width="2"/>
+${[["Soil dry","pump runs 3 s","PASS",C.g],["Soil wet","pump stays off","PASS",C.g],["Tank empty","warning light","FAIL",C.r]].map(([a,b,c,col],i)=>`${TX(20,70+i*42,a,'font-size="12"')}${TX(140,70+i*42,b,'font-size="12"')}<g><rect x="296" y="${52+i*42}" width="70" height="26" rx="6" fill="none" stroke="${col}" stroke-width="3" transform="rotate(-6 331 ${65+i*42})"/>${TC(331,70+i*42,c,'font-weight="700" fill="'+col+'" transform="rotate(-6 331 '+(65+i*42)+')"')}<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(.1+i*.2).toFixed(2)};${(.12+i*.2).toFixed(2)};1" dur="5s" repeatCount="indefinite"/></g>`).join("")}`,"A test plan: what you tested, what should happen, and whether it passed."),
+
+()=>FG(`<rect x="60" y="8" width="280" height="186" rx="8" fill="#fffdf3" stroke="#d6cfb3" stroke-width="2"/>${[...Array(9)].map((_,i)=>`<line x1="70" y1="${40+i*18}" x2="330" y2="${40+i*18}" stroke="#bcd3ee" stroke-width="1"/>`).join("")}<line x1="96" y1="8" x2="96" y2="194" stroke="#f2a0a0" stroke-width="1.5"/>
+<text x="104" y="34" font-family="Fredoka,sans-serif" font-size="13" fill="#2563d9">Nov 28 · Test #3</text><text x="104" y="70" font-family="Fredoka,sans-serif" font-size="12" fill="#16191f">Pump didn't run. Wire loose!</text><text x="104" y="88" font-family="Fredoka,sans-serif" font-size="12" fill="#16191f">Fixed it → PASS ✔</text>
+<rect x="110" y="104" width="44" height="30" rx="4" fill="none" stroke="#16191f" stroke-width="1.5"/><rect x="196" y="104" width="44" height="30" rx="4" fill="none" stroke="#16191f" stroke-width="1.5"/><path d="M154 119 H196" stroke="#16191f" stroke-width="1.5"/><text x="250" y="160" font-family="Fredoka,sans-serif" font-size="12" fill="#16191f">2.1 V</text><circle cx="290" cy="122" r="16" fill="none" stroke="${C.r}" stroke-width="2"/><text x="282" y="127" font-size="13" fill="#e0372b">!</text>`,"A good notebook page: the date, what you did, a sketch, numbers and what went wrong."),
+
+()=>FG(`${[["▶️","Quick demo"],["⚙️","How it works"],["✨","What's original"],["🤝","Who it helps"],["📓","Your notebook"],["📋","Check the rubric"]].map(([e,t],i)=>{const x=8+(i%3)*130,y=10+Math.floor(i/3)*95;return `${CARD(x,y,124,88)}<text x="${x+62}" y="${y+44}" text-anchor="middle" font-size="30">${e}</text>${TC(x+62,y+72,t,'font-size="12" font-weight="600"')}`}).join("")}`,"What a great project show includes.")
+]
+);
+
+VI.pickb=el=>{const a={};const v=q(el,".vpick");["a","b","c"].forEach(g=>qa(el,".vbtn."+g).forEach(b=>b.onclick=()=>{qa(el,".vbtn."+g).forEach(x=>x.classList.toggle("on",x===b));a[g]=b.dataset.k==="0";go()}));
+ const go=()=>{if(a.a===undefined||a.b===undefined||a.c===undefined)return;let r;
+  if(a.a)r=["Raspberry Pi 5","A camera, apps or AI need a full computer running Linux."];
+  else if(a.c&&!a.b)r=["micro:bit or Arduino Uno","Great first boards with tons of beginner lessons."];
+  else if(a.c&&a.b)r=["micro:bit or Pico 2 W","Beginner-friendly and wireless."];
+  else if(a.b)r=["ESP32 board","Wi-Fi and Bluetooth built in, with plenty of speed for sound and screens."];
+  else r=["Raspberry Pi Pico 2 or Arduino","Any microcontroller handles lights, buttons and sensors."];
+  v.innerHTML=`<b>Try: ${r[0]}</b><br>${r[1]}`}};
+VI.adc=el=>{const l=q(el,".lvl"),n=q(el,".num");sliders(el,v=>{const h=v.v/3.3*100;l.setAttribute("y",(120-h).toFixed(1));l.setAttribute("height",Math.max(1,h).toFixed(1));n.textContent=Math.round(v.v/3.3*4095);return{v:v.v.toFixed(2)+" V"}})};
+VI.ifel=el=>{const hi=(on,a,b)=>{q(el,a).setAttribute("stroke",on?"#f2b705":"currentColor");q(el,a).setAttribute("stroke-width",on?6:3);q(el,b).style.opacity=on?1:.3};sliders(el,v=>{const y=v.v>200;hi(y,".py",".by");hi(!y,".pn",".bn")})};
+VI.steps=el=>{const T=[["🤔 Ask","What's the problem, and who is it for?","“My plant keeps drying out when we forget to water it.”"],["💭 Imagine","Brainstorm lots of ideas. No judging yet!","A reminder light? A buzzer? A tiny pump?"],["📐 Plan","Pick one, sketch it, list parts, draw a block diagram.","Soil sensor → board → pump."],["🔧 Create","Build a first working version. It doesn't have to be pretty.","Breadboard + cup of water + pump."],["🧪 Test","Does it meet the requirements? Measure, don't guess.","Dry soil → pump runs 3 s? PASS."],["🔁 Improve","Fix what failed and go around again.","Add a light that warns when the tank is empty."]],c=q(el,".vcard");
+ const set=k=>{qa(el,".vbtn").forEach((b,i)=>b.classList.toggle("on",i===k));c.innerHTML=`<b>${T[k][0]}</b><p>${T[k][1]}</p><p class="small"><i>Plant Buddy: ${T[k][2]}</i></p>${k<5?`<button class="vbtn nx">Next step →</button>`:`<button class="vbtn nx">Back to Ask ↺</button>`}`;q(c,".nx").onclick=()=>set((k+1)%6)};
+ qa(el,".vsteps .vbtn").forEach(b=>b.onclick=()=>set(+b.dataset.k));set(0)};
+VI.bbx=el=>{const H=qa(el,".h"),out=q(el,".vout");H.forEach(h=>h.onclick=()=>{const c=+h.dataset.c,r=+h.dataset.r;let grp,msg;
+ if(r>=10){grp=H.filter(x=>+x.dataset.r===r);msg=r===10?"The whole red + rail is one long strip.":"The whole blue − rail is one long strip."}
+ else if(r<5){grp=H.filter(x=>+x.dataset.c===c&&+x.dataset.r<5);msg="These 5 holes (a–e) in one column are connected."}
+ else{grp=H.filter(x=>+x.dataset.c===c&&+x.dataset.r>=5&&+x.dataset.r<10);msg="These 5 holes (f–j) are connected. The center gap separates them from the top half."}
+ H.forEach(x=>x.setAttribute("fill",grp.includes(x)?"#f2b705":"#3b3b3b"));out.textContent=msg})};
+
+/* ---------- interactive section visuals ---------- */
+const sliders=(el,fn)=>{const ins=qa(el,"input[data-s]");const run=()=>{const v={};ins.forEach(i=>v[i.dataset.s]=+i.value);const out=fn(v)||{};ins.forEach(i=>{const o=q(el,`[data-o="${i.dataset.s}"]`);if(o)o.textContent=out[i.dataset.s]!=null?out[i.dataset.s]:i.value})};ins.forEach(i=>i.oninput=run);run()};
+const pick=(el,fn)=>qa(el,".vbtn").forEach(b=>b.onclick=()=>{qa(el,".vbtn").forEach(x=>x.classList.toggle("on",x===b));fn(+b.dataset.k,b)});
+
+VI.cond=el=>{
+ const M=[["Copper",1,"#d9894a","Copper is a great conductor: its free electrons carry the current."],["Aluminum foil",1,"#c0c7d1","Foil is metal, so it conducts."],["Gold ring",1,"#e6c34d","Gold conducts very well. That's why it coats connector pins."],["Salt water",1,"#5aa9f0","Salty water conducts. So do people, which is why outlets are dangerous!"],["Plastic",0,"#f28c18","Plastic holds its electrons tight: an insulator. That's why wires wear a plastic coat."],["Rubber",0,"#333","Rubber is an insulator."],["Glass",0,"#bfe3f2","Glass is an insulator."],["Dry wood",0,"#a0703c","Dry wood is an insulator."]];
+ const flow=q(el,".flow"),b=q(el,".b"),mat=q(el,".mat rect"),res=q(el,".res");flow.style.opacity=0;
+ pick(el,k=>{const m=M[k];mat.setAttribute("fill",m[2]);flow.style.opacity=m[1];vLit(b,m[1]);res.textContent=(m[1]?"✔ Conductor: ":"✘ Insulator: ")+m[0];q(el,"figcaption").textContent=m[3]});
+};
+VI.loop=el=>{let on=0;const flow=q(el,".flow"),b=q(el,".b"),lev=q(el,".lever"),out=q(el,".vout");flow.style.opacity=0;
+ const set=()=>{on=!on;flow.style.opacity=on?1:0;vLit(b,on);lev.setAttribute("x2",on?235:228);lev.setAttribute("y2",on?165:138);out.textContent=on?"Closed! The loop is complete, so current flows and the bulb lights.":"The switch is open, so there's a gap. No current flows."};
+ q(el,".hit").onclick=set;q(el,".vbtn").onclick=set};
+VI.vir=el=>{const T=[["V = I × R","Volts = amps × ohms. Example: 0.02 A × 220 Ω = 4.4 V."],["I = V ÷ R","Amps = volts ÷ ohms. Example: 9 V ÷ 450 Ω = 0.02 A."],["R = V ÷ I","Ohms = volts ÷ amps. Example: 5 V ÷ 0.01 A = 500 Ω."]],out=q(el,".vout"),g=qa(el,".tri");
+ const set=k=>{g.forEach((x,i)=>x.style.opacity=i===k?.15:1);qa(el,".vbtn").forEach((x,i)=>x.classList.toggle("on",i===k));out.innerHTML=`<b>${T[k][0]}</b> · ${T[k][1]}`};
+ g.forEach(x=>x.onclick=()=>set(+x.dataset.k));qa(el,".vbtn").forEach(x=>x.onclick=()=>set(+x.dataset.k))};
+VI.xmas=el=>{const bs=qa(el,".bs"),bp=qa(el,".bp"),out=q(el,".vout");const dead={s:-1,p:new Set()};
+ const draw=()=>{bs.forEach((g,k)=>{const e=q(g,".bulb");e.style.opacity=dead.s<0?1:.18;e.setAttribute("stroke",k===dead.s?"#e0372b":"none");e.setAttribute("stroke-width",3)});bp.forEach((g,k)=>{q(g,".bulb").style.opacity=dead.p.has(k)?.18:1})};
+ bs.forEach(g=>g.onclick=()=>{dead.s=+g.dataset.k;draw();out.textContent="Series: one broken bulb opens the only path, so the WHOLE string goes dark."});
+ bp.forEach(g=>g.onclick=()=>{dead.p.add(+g.dataset.k);draw();out.textContent="Parallel: each bulb has its own path, so only the broken one goes out."});
+ q(el,".vbtn").onclick=()=>{dead.s=-1;dead.p.clear();draw();out.textContent="All fixed. Tap any bulb to break it."};draw()};
+VI.par=el=>{const bars=qa(el,".bar"),bv=qa(el,".bv"),out=q(el,".vout");sliders(el,v=>{const t=v.a*v.b/(v.a+v.b),vals=[v.a,v.b,t];vals.forEach((x,k)=>{const w=Math.max(8,x/1000*280);bars[k].setAttribute("width",w.toFixed(0));bv[k].setAttribute("x",(78+w).toFixed(0));bv[k].textContent=Math.round(x)+" Ω"});out.textContent=`(${v.a} × ${v.b}) ÷ (${v.a} + ${v.b}) = ${t.toFixed(1)} Ω`;return{a:v.a+" Ω",b:v.b+" Ω"}})};
+VI.heat=el=>{const r=q(el,".res"),f=q(el,".fumes"),m=q(el,".meter"),out=q(el,".vout");sliders(el,v=>{const I=v.i/1000,P=I*I*220,h=Math.min(1,P/.5);m.setAttribute("width",Math.max(10,Math.min(320,P/.5*320)).toFixed(0));m.setAttribute("fill",P>.25?"#e0372b":P>.15?"#f28c18":"#1f9d55");r.setAttribute("fill",`rgb(${217+38*h|0},${180-120*h|0},${138-110*h|0})`);f.style.opacity=P>.25?1:P>.15?.4:0;
+ out.textContent=`${I.toFixed(3)} × ${I.toFixed(3)} × 220 = ${P.toFixed(2)} W · `+(P>.25?"Too hot for a ¼ W resistor!":P>.15?"Getting warm. Close to the limit.":"Comfortable.");return{i:v.i+" mA"}})};
+VI.pot=el=>{const w=q(el,".wiper"),k=q(el,".knob"),t=q(el,".vread"),out=q(el,".vout");sliders(el,v=>{const f=v.k/100,y=135-f*100,V=3.3*f;w.setAttribute("transform",`translate(0 ${y.toFixed(1)})`);k.setAttribute("transform",`rotate(${(-135+270*f).toFixed(0)} 250 85)`);t.textContent=V.toFixed(2)+" V";out.textContent=`The board's ADC would read about ${Math.round(f*4095)} out of 4095.`;return{k:v.k+"%"}})};
+VI.rgb=el=>{const m=q(el,".mix"),h=q(el,".halo"),t=q(el,".hex");sliders(el,v=>{const c=`rgb(${v.r},${v.g},${v.b})`;m.setAttribute("fill",c);h.setAttribute("fill",c);t.textContent="#"+[v.r,v.g,v.b].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase()})};
+
 /* ---------- course content: units 1 and 2 ---------- */
 const units=[
  {n:1,name:"Electricity",sub:"What makes it go",wire:"#e0372b"},
@@ -680,8 +1248,8 @@ const M=[];
 
 M.push({u:1,t:"What is electricity?",pic:"atoms",
  mission:"Find out what is actually moving inside a wire, and build your first working circuit.",
- video:V("jpbD0VEN0UE","What is Electricity for Kids?","Socratica Kids",101),
- bonus:[V("EHvADE6mJKk","The Science of Electricity","element14 · The Learning Circuit",446)],
+ video:V("EHvADE6mJKk","The Science of Electricity","element14 · The Learning Circuit",446),
+ bonus:[],
  learn:[
  ["Everything is made of atoms",`<p>Your desk, your hand and the copper inside a wire are all made of <b>atoms</b>, far too small to see. Each atom has a center called the <b>nucleus</b> with <b>protons</b> (positive charge, +), and tiny <b>electrons</b> (negative charge, −) zooming around it. Opposite charges pull on each other, and matching charges push apart. That pull and push is the force behind all electricity.</p>`],
  ["Conductors and insulators",`<p>In metals like copper, aluminum and gold, some electrons are only loosely held. These <b>free electrons</b> can hop from atom to atom, so electricity moves through metal easily. Materials like that are <b>conductors</b>. Salty water and your body are conductors too, which is why wall outlets are dangerous.</p>
@@ -995,7 +1563,7 @@ M.push({u:3,t:"Digital, analog and binary",pic:"sampling",
  ["Digital and analog",`<p><b>Digital</b> means only two states: on or off, HIGH or LOW, 1 or 0. A button is digital. <b>Analog</b> means smoothly changing with endless in-between values: a dimmer, a thermometer, a sound wave. The real world is analog; computers are digital, so we have to translate.</p>`],
  ["Counting in binary",`<p>Computers count with just 1s and 0s, called <b>binary</b>. Each digit is a <b>bit</b>. In normal numbers, each place is worth ten times the one on its right (1s, 10s, 100s). In binary, each place is worth <b>double</b>: 128, 64, 32, 16, 8, 4, 2, 1. Add up the places that are on.</p>
  <p><b>8 bits make a byte</b>, which can count from 0 to 255 (256 different values). Bigger numbers just use more bits: 16 bits count to 65,535. Also: 1 KB ≈ 1,000 bytes, 1 MB ≈ 1 million, 1 GB ≈ 1 billion.</p>`],
- ["Hexadecimal: the engineer's shorthand",`<p>Long binary numbers are hard to read, so engineers use <b>hexadecimal</b> (hex), which counts in 16s. Its digits are 0–9 then A=10, B=11, C=12, D=13, E=14, F=15. Hex numbers often start with <b>0x</b>. Each hex digit is exactly 4 bits, so a byte is two hex digits. Example: <b>0x3A</b> = 3 × 16 + 10 = <b>58</b>. That's your button board's I2C address!</p>`],
+ ["Hexadecimal: the engineer's shorthand",`<p>Long binary numbers are hard to read, so engineers use <b>hexadecimal</b> (hex), which counts in 16s. Its digits are 0–9 then A=10, B=11, C=12, D=13, E=14, F=15. Hex numbers often start with <b>0x</b>. Each hex digit is exactly 4 bits, so a byte is two hex digits. Example: <b>0x3A</b> = 3 × 16 + 10 = <b>58</b>. That's a common I2C address for button boards!</p>`],
  ["Analog to digital: the ADC",`<p>An <b>ADC</b> (analog-to-digital converter) measures a voltage and turns it into a number. The ESP32's ADC is <b>12-bit</b>, so it gives 4,096 levels (0–4095) from 0 to 3.3 V, about 0.8 mV per step. Higher <b>resolution</b> means finer steps.</p>`],
  ["Recording sound as numbers",`<p>To record sound, the mic is measured over and over. How often is the <b>sample rate</b>: a voice recorder might use <b>16,000 samples per second</b>. Each sample is a <b>16-bit</b> number (2 bytes). A recording can only hold sounds up to about <b>half</b> its sample rate, so 8,000 Hz here. That's plenty for voices, which is why phone calls use similar rates. Music uses 44,100 samples per second.</p>`]],
  tryit:`<p><b>Binary 1011</b> = 8 + 0 + 2 + 1 = <b>11</b>. <b>Binary 11111111</b> = 255.</p>
@@ -1114,7 +1682,7 @@ M.push({u:4,t:"Tools and safe building",pic:"tools",
  ["The multimeter",`<p>A multimeter measures. The black probe goes in <b>COM</b>; the red probe goes in the <b>V/Ω</b> socket.</p>
  <ul><li><b>DC volts (V⎓):</b> touch the probes <i>across</i> two points, like a battery's + and −. A charged LiPo shows about 3.7–4.2 V.</li><li><b>Ohms (Ω):</b> measure a resistor on its own, with the power off.</li><li><b>Continuity (🔊):</b> beeps when two points are connected. It's the fastest way to find opens and shorts. Power off!</li></ul>
  <p><b>Danger:</b> the red probe in the <b>A</b> (amps) socket turns the meter into a wire. Touching it across a battery makes a short. Leave that to adults.</p>`],
- ["Soldering (a grown-up job)",`<p><b>Soldering</b> melts a metal alloy called solder to join parts for good. The iron tip is over 300 °C. The steps: heat the pad <i>and</i> the pin together for about a second, feed solder into the joint (not the iron), remove the solder, then the iron. A good joint is shiny and shaped like a little volcano. Use safety glasses, good airflow, and wash your hands after. In v2 the only soldering is the header pins.</p>`],
+ ["Soldering (a grown-up job)",`<p><b>Soldering</b> melts a metal alloy called solder to join parts for good. The iron tip is over 300 °C. The steps: heat the pad <i>and</i> the pin together for about a second, feed solder into the joint (not the iron), remove the solder, then the iron. A good joint is shiny and shaped like a little volcano. Use safety glasses, good airflow, and wash your hands after. Many boards come with header pins already soldered, so you may never need to.</p>`],
  ["Bench safety rules",`<ol><li>Safety glasses when cutting wires or soldering: clipped leads fly.</li><li>Power off while changing wiring.</li><li>Battery connected last, and checked first.</li><li>Hot iron in its stand, always.</li><li>Feel for heat. If anything gets hot, unplug it.</li><li>Keep drinks away from the bench.</li><li>Tidy up wire scraps; they cause shorts.</li></ol>`]],
  tryit:`<p><b>Check your battery:</b> meter on DC volts (20 V range), black on −, red on +. 4.1 V means nearly full; 3.4 V means time to charge.</p>
  <p><b>Hunt a short:</b> power off, meter on continuity, probes on 3V and GND terminals. A <b>beep means a short</b>: find it before powering on.</p>`,
@@ -1132,8 +1700,8 @@ M.push({u:4,t:"Tools and safe building",pic:"tools",
 
 M.push({u:4,t:"Design like an engineer",pic:"cycle",
  mission:"Use the engineering design process to turn an idea into a working invention, and learn how to show it off.",
- video:V("fxJWin195kU","The Engineering Process: Crash Course Kids #12.2","Crash Course Kids",317),
- bonus:[V("ML9VqzZvkl8","Circuit Symbols & Diagrams","element14 · The Learning Circuit",532)],
+ video:V("ML9VqzZvkl8","Circuit Symbols & Diagrams","element14 · The Learning Circuit",532),
+ bonus:[],
  learn:[
  ["The design process",`<p>Engineers solve problems with a loop of steps. Here it is with an example invention, a <b>Plant Buddy</b> that waters a houseplant:</p>
  <ol><li><b>Ask:</b> what's the problem, and who is it for? <i>“My plant keeps drying out when we forget to water it.”</i></li><li><b>Imagine:</b> brainstorm lots of ideas without judging. <i>A reminder light? A buzzer? A tiny pump that waters it?</i></li><li><b>Plan:</b> pick an idea, sketch it, list parts, make a block diagram.</li><li><b>Create:</b> build a prototype, a first working version. It doesn't have to be pretty.</li><li><b>Test:</b> does it meet the requirements? Measure, don't guess.</li><li><b>Improve:</b> fix what failed and go around again.</li></ol>`],
@@ -1165,9 +1733,45 @@ sims.compare=el=>{let key="speed";const lab={speed:["Speed (MHz, fastest core)",
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{key=b.dataset.k;draw()})};draw()};
 
 /* ---------- state, XP, badges ---------- */
-const KEY="mb3-state";let S={xp:{},done:{},qfirst:{}};
-try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const KEY="mb3-state";
+const ST0=()=>({xp:{},done:{},qfirst:{}});
+let CLOUD=null;
+const keyFor=u=>u?KEY+":"+u.uid:KEY;
+function loadLocal(u){const s=ST0();try{const r=localStorage.getItem(keyFor(u));if(r)Object.assign(s,JSON.parse(r))}catch(e){}return s}
+function mergeS(a,b){const o=ST0();for(const k of ["xp","qfirst"])for(const x of [a[k]||{},b[k]||{}])for(const [i,v] of Object.entries(x))o[k][i]=Math.max(o[k][i]||0,v);for(const x of [a.done||{},b.done||{}])for(const i in x)o.done[i]=1;return o}
+let S=loadLocal(null);
+const save=()=>{try{localStorage.setItem(keyFor(CLOUD&&CLOUD.user),JSON.stringify(S))}catch(e){}cloudPush()};
+let pushT=0;
+function cloudPush(now){if(!CLOUD||!CLOUD.user)return;clearTimeout(pushT);const go=()=>{const {F,db,user}=CLOUD;F.setDoc(F.doc(db,"makerBasics",user.uid),{s:JSON.stringify(S),name:user.displayName||"",updated:Date.now()}).then(()=>{if(CLOUD.state!=="ok"){CLOUD.state="ok";renderAcct()}}).catch(()=>{CLOUD.state="err";renderAcct()})};if(now)go();else pushT=setTimeout(go,1200)}
+async function cloudPull(u){const {F,db}=CLOUD;const snap=await F.getDoc(F.doc(db,"makerBasics",u.uid));return snap.exists()&&snap.data().s?Object.assign(ST0(),JSON.parse(snap.data().s)):ST0()}
+function cloudInit(){
+ const cfg=window.MB_FIREBASE,F=window.MBFire;
+ if(!F||!cfg||!cfg.apiKey||location.protocol==="file:")return;
+ try{const app=F.initializeApp(cfg);CLOUD={F,app,auth:F.getAuth(app),db:F.getFirestore(app),user:null,state:"wait"}}catch(e){console.error(e);CLOUD=null;return}
+ F.getRedirectResult(CLOUD.auth).catch(e=>console.warn(e));
+ F.onAuthStateChanged(CLOUD.auth,async u=>{
+  if(u){CLOUD.user=u;CLOUD.state="sync";renderAcct();
+   let remote=ST0();try{remote=await cloudPull(u)}catch(e){CLOUD.state="err"}
+   const guest=loadLocal(null);S=mergeS(mergeS(remote,loadLocal(u)),guest);
+   try{localStorage.removeItem(KEY)}catch(e){}
+   save();cloudPush(true);if(CLOUD.state!=="err")CLOUD.state="ok";route();
+  }else{const was=!!CLOUD.user;CLOUD.user=null;CLOUD.state="out";S=loadLocal(null);if(was)route();else renderAcct()}
+ });
+ document.addEventListener("visibilitychange",async()=>{if(!CLOUD.user)return;
+  if(document.hidden){cloudPush(true);return}
+  try{const r=await cloudPull(CLOUD.user),m=mergeS(S,r);if(JSON.stringify(m)!==JSON.stringify(S)){S=m;save();if(!/^#module-/.test(location.hash))route()}}catch(e){}});
+}
+const GLOGO=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
+function acctHTML(){if(!CLOUD)return"";const c=CLOUD,first=c.user&&(c.user.displayName||"").split(" ")[0];
+ if(c.state==="wait")return"";
+ if(!c.user)return `<button class="gbtn" data-acct="in">${GLOGO}<span>Sign in with Google</span></button><span class="acctmsg">to save your progress on every device</span>`;
+ if(c.state==="sync")return `<span class="acctmsg">☁️ Syncing…</span>`;
+ if(c.state==="err")return `<span class="acctmsg">⚠️ Can't reach the cloud right now. Progress is saved on this device and will sync later.</span><button class="linkbtn" data-acct="out">Sign out</button>`;
+ return `<span class="acctmsg">☁️ Saving to ${first?first+"'s":"your"} account</span><button class="linkbtn" data-acct="out">Sign out</button>`}
+function renderAcct(){document.querySelectorAll(".acct").forEach(e=>e.innerHTML=acctHTML())}
+function signIn(){const {F,auth}=CLOUD,pr=new F.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+ F.signInWithPopup(auth,pr).catch(e=>{if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(e.code||""))F.signInWithRedirect(auth,pr);else if(!/popup-closed|cancelled-popup/.test(e.code||""))toast("Sign-in didn't work: "+(e.code||e.message).replace("auth/",""))})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-acct]");if(!b||!CLOUD)return;if(b.dataset.acct==="in")signIn();else{cloudPush(true);CLOUD.F.signOut(CLOUD.auth)}});
 const XP=()=>Object.values(S.xp).reduce((a,b)=>a+b,0);
 const LEVELS=[[0,"Spark"],[150,"Wire Wrangler"],[400,"Circuit Builder"],[750,"Board Hacker"],[1100,"Maker"],[1400,"Engineer"]];
 const level=x=>{let i=0;LEVELS.forEach((l,k)=>{if(x>=l[0])i=k});return i};
@@ -1210,7 +1814,7 @@ function home(){
  $("#app").innerHTML=`<header class="hero"><div class="wrap herogrid">
   <div><p class="kicker">Maker Basics</p><h1>Learn electronics by building it</h1><p class="lead">Electricity, parts, maker boards and real building skills, with circuits you build yourself, videos, and challenges. Then use what you learn to invent your own gadgets.</p>
   <div class="meta"><span class="pill">17 modules</span><span class="pill">${fmt(TOTAL)} of lessons</span><span class="pill">+ ${fmt(VTOTAL)} of videos</span></div>
-  <div class="row" style="margin-top:16px"><button class="primary big-btn" data-go="module-${next}">${n?'Continue: Module '+next:'Start Module 1'} →</button></div></div>
+  <div class="acct">${acctHTML()}</div><div class="row" style="margin-top:16px"><button class="primary big-btn" data-go="module-${next}">${n?'Continue: Module '+next:'Start Module 1'} →</button></div></div>
   <div class="levelcard"><div class="lvl">${badgeSVG("#f2b705",true)}<div><small>Level ${li+1}</small><b>${LEVELS[li][1]}</b></div></div>
    <div class="xpbar"><i style="width:${nx?((x-LEVELS[li][0])/(nx[0]-LEVELS[li][0])*100):100}%"></i></div>
    <p class="small"><b id="hudxp">${x}</b> XP${nx?` · ${nx[0]-x} to ${nx[1]}`:" · top level!"}</p><p class="small">${n} of 17 modules done</p></div></div></header>
@@ -1218,36 +1822,37 @@ function home(){
  <h2 class="sec">Course map</h2><div class="board">${unitRows}</div>
  <h2 class="sec">Badges</h2><div class="badges">${BADGES.map(b=>{const on=b[2]();return `<div class="badge ${on?'on':''}">${badgeSVG(b[3],on)}<span>${b[1]}</span></div>`}).join("")}</div>
  <div class="howto">
-  <div class="card"><h3>How a module works</h3><p>Watch a short video, read the lesson, then <b>build</b> a working circuit or solve a challenge. Finish with a 5-question check and a notebook question.</p></div>
+  <div class="card"><h3>How a module works</h3><p>Read the lesson, then <b>build</b> a working circuit or solve a challenge. Watch a short video, then finish with a 5-question check and a notebook question.</p></div>
   <div class="card"><h3>Earn XP</h3><p>Videos +10, builds +30, each first-try quiz answer +10, finishing a module +20. Level up from Spark to Engineer.</p></div>
   <div class="card"><h3>15 minutes or less</h3><p>Each lesson takes 15 minutes or less. Videos are extra time; skip them if you're short on time and come back later.</p></div>
  </div>
- <p class="small" style="margin-top:14px">Works on phones, tablets and computers. Progress and XP are saved in the browser you use, so stick to one device. Videos are from YouTube creators; a grown-up may want to preview them.</p>
+ <p class="small" style="margin-top:14px">Works on phones, tablets and computers. ${CLOUD?'Sign in with Google and your progress and XP follow you to any device. Not signed in? Progress stays in this browser only.':'Progress and XP are saved in the browser you use, so stick to one device.'} Videos are from YouTube creators; a grown-up may want to preview them.</p>
  </div></div>`;
 }
 
 /* ---------- module page ---------- */
+function addVis(h,f){if(!f)return h;const fig=f();const re=/<\/(p|pre|ul|ol|table|div)>/g;let m,cut=-1,depth=0;const tags=/<(\/?)(p|pre|ul|ol|table|div)\b[^>]*>/g;while((m=tags.exec(h))){if(m[1]){depth--;if(depth===0){cut=tags.lastIndex;break}}else depth++}return cut<0?h+fig:h.slice(0,cut)+fig+h.slice(cut)}
 function quizHTML(m){return m.quiz.map((q,qi)=>`<div class="q"><p>${qi+1}. ${q[0]}</p><div class="opts">${q[1].map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}</div><div class="why" id="why${qi}" aria-live="polite"></div></div>`).join('')}
 let qtried={};
 function module(i){
  const m=M[i-1],u=units[m.u-1];qtried={};
- const nav=[["watch","Watch"],["learn","Learn"],["build","Build"],m.play?["play","Play"]:null,["check","Check"],["notebook","Notebook"]].filter(Boolean);
+ const nav=[["learn","Learn"],["build","Build"],m.play?["play","Play"]:null,["watch","Watch"],["check","Check"],["notebook","Notebook"]].filter(Boolean);
  $("#app").innerHTML=`<header class="mhead" style="--wire:${u.wire}"><div class="wrap narrow">
-  <div class="crumbs"><button data-go="home">← Course map</button><span class="pill">Unit ${u.n}: ${u.name}</span><span class="pill">Module ${i} of 17</span><span class="pill">${m.min} min + ${m.vmin} min video</span><span class="pill">⚡ <b id="hudxp">${XP()}</b> XP</span></div>
+  <div class="crumbs"><button data-go="home">← Course map</button><span class="acct">${acctHTML()}</span><span class="pill">Unit ${u.n}: ${u.name}</span><span class="pill">Module ${i} of 17</span><span class="pill">${m.min} min + ${m.vmin} min video</span><span class="pill">⚡ <b id="hudxp">${XP()}</b> XP</span></div>
   <h1>${m.t}</h1><p class="mission"><b>Your mission:</b> ${m.mission}</p></div></header>
  <nav class="jump"><div class="wrap narrow scroll">${nav.map(n=>`<a href="#module-${i}" data-jump="${n[0]}">${n[1]}</a>`).join("")}</div></nav>
  <div class="band"><div class="wrap narrow lesson">
-  <section id="s-watch"><span class="tag" style="background:#e0372b">Watch</span>${videoCard(m.video,i)}
-   <div class="row"><button id="watched">${S.xp["v"+i]?'Watched ✓':'I watched it (+10 XP)'}</button></div>
-   ${m.bonus.length?`<details class="more"><summary>Want more? Extra videos (optional)</summary><ul>${m.bonus.map(b=>`<li><a href="${ytUrl(b)}" target="_blank" rel="noopener">${b.title}</a> <span class="small">${b.ch} · ${fmtLen(b.len)}</span></li>`).join("")}</ul></details>`:""}</section>
   <section id="s-learn"><span class="tag" style="background:#2563d9">Learn</span><figure class="pic">${pics[m.pic]()}</figure>
-   ${m.learn.map(s=>`<div class="lsec"><h3>${s[0]}</h3>${s[1]}</div>`).join("")}
+   ${m.learn.map((s,j)=>`<div class="lsec"><h3>${s[0]}</h3>${addVis(s[1],VIS[i-1]&&VIS[i-1][j])}</div>`).join("")}
    <div class="tryit"><h3>Worked examples</h3>${m.tryit}</div>
    <div class="oops"><h3>Common mistakes</h3><ul>${m.mistakes.map(x=>`<li>${x}</li>`).join("")}</ul></div>
    <div class="terms"><h3>Key words</h3><dl>${m.terms.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join("")}</dl></div>
    <div class="deck"><h3>Build idea</h3><p style="margin:0">${m.deck}</p></div></section>
   <section id="s-build"><span class="tag" style="background:#1f9d55">Build</span><h3>${m.build.title}</h3>${S.xp["b"+i]?'<p class="small">Already completed ✓ (play again any time)</p>':''}<div class="sim" id="build"></div></section>
   ${m.play?`<section id="s-play"><span class="tag" style="background:#8a3fd1">Play</span><div class="sim" id="play"></div></section>`:""}
+  <section id="s-watch"><span class="tag" style="background:#e0372b">Watch</span>${videoCard(m.video,i)}
+   <div class="row"><button id="watched">${S.xp["v"+i]?'Watched ✓':'I watched it (+10 XP)'}</button></div>
+   ${m.bonus.length?`<details class="more"><summary>Want more? Extra videos (optional)</summary><ul>${m.bonus.map(b=>`<li><a href="${ytUrl(b)}" target="_blank" rel="noopener">${b.title}</a> <span class="small">${b.ch} · ${fmtLen(b.len)}</span></li>`).join("")}</ul></details>`:""}</section>
   <section id="s-check" class="quiz"><span class="tag" style="background:#0f766e">Check</span><h3>Quick check</h3><p class="small">Get it right on the first try for +10 XP each.</p>${quizHTML(m)}</section>
   <section id="s-notebook" class="note"><span class="tag" style="background:#d99a00">Notebook</span><h3>For your engineering notebook</h3><p style="margin:0">${m.note}</p></section>
   <div class="nav">${i>1?`<button data-go="module-${i-1}">← Back</button>`:'<span></span>'}<button class="primary" id="finish">${S.done[i]?'Done! Next module →':'Finish module (+20 XP) →'}</button></div>
@@ -1258,6 +1863,7 @@ function module(i){
  else if(B.type==="bread")breadboardBuilder($("#build"),{},win);
  else games[B.game]($("#build"),win);
  if(m.play)sims[m.play]($("#play"));
+ document.querySelectorAll("[data-vi]").forEach(el=>{try{VI[el.dataset.vi](el)}catch(e){console.error(e)}});
  $("#vplay").onclick=()=>playVideo(m.video);
  $("#watched").onclick=e=>{award("v"+i,10,"Video watched");e.target.textContent="Watched ✓"};
  $("#finish").onclick=()=>{if(!S.done[i]){S.done[i]=1;save();award("f"+i,20,"Module finished")}location.hash=i<17?`module-${i+1}`:"home"};
@@ -1294,7 +1900,7 @@ document.addEventListener("click",e=>{
   if(first&&right&&!S.xp[`q${i}-${qi}`]){award(`q${i}-${qi}`,10,"Correct first try");S.qfirst[i]=(S.qfirst[i]||0)+1;save()}}
 });
 const route=()=>{const h=location.hash.slice(1);const m=/^module-(\d+)$/.exec(h);if(m&&+m[1]>=1&&+m[1]<=17)module(+m[1]);else home()};
-window.addEventListener("hashchange",route);route();
+window.addEventListener("hashchange",route);cloudInit();route();
 
 }
 </script>
