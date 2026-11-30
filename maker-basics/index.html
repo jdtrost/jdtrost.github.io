@@ -155,8 +155,8 @@ select{font:16px Lexend,sans-serif;min-height:44px;padding:6px 10px;border-radiu
 .vout{text-align:center;margin:10px 0 0}
 .vsl{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin-top:10px;font:600 15px Fredoka,sans-serif}
 .vsl input{width:100%;accent-color:var(--blue);height:28px}.vsl b{text-align:right}
-.vq p{margin:12px 0 0;text-align:center}.vpick,.vcard{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;text-align:center}
-.vcard p{margin:6px 0}.vcard .nx{margin-top:6px}
+.vq p{margin:12px 0 0;text-align:center}.vpick,.vstepcard{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;text-align:center}
+.vstepcard p{margin:6px 0}.vstepcard .nx{margin-top:6px}
 @media(max-width:600px){.vis{padding:10px 8px 8px;border-radius:14px}.vsl{grid-template-columns:84px 1fr 58px;font-size:14px}.vbtn{font-size:14px;padding:6px 10px}}
 
 /* google sign-in */
@@ -166,6 +166,11 @@ select{font:16px Lexend,sans-serif;min-height:44px;padding:6px 10px;border-radiu
 .acctmsg{font-size:14px;opacity:.85}
 .linkbtn{min-height:36px;padding:4px 10px;font-size:14px;background:transparent;color:inherit;border:1px solid currentColor;border-radius:999px;opacity:.85}
 .mhead .acctmsg{color:var(--soft)}
+
+/* recap module */
+.vcard video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.fsheet{width:100%;border-collapse:collapse;font-size:16px}.fsheet th,.fsheet td{border:1px solid var(--line);padding:8px 10px;text-align:left}.fsheet th{background:var(--pic)}
+@media(max-width:600px){.fsheet{font-size:14px}.fsheet th,.fsheet td{padding:6px}}
 
 </style>
 </head>
@@ -782,7 +787,9 @@ ${TC(200,192,"Each step is about 10× more flow (1 A = 1,000 mA)",'font-size="13
 <rect x="10" y="44" width="380" height="36" rx="18" fill="#d9894a"/>${DOTS("M20 62 H380",12,1.6,C.b)}
 ${TX(10,122,"Long, thin wire: high resistance",'font-weight="600" font-size="13"')}
 <rect x="10" y="144" width="380" height="12" rx="6" fill="#d9894a"/>${DOTS("M16 150 H384",4,6,C.b)}
-${TC(200,190,"Same push, less flow when the path is narrow",'font-size="13"')}`,"Resistance is like a narrow pipe: the thinner and longer the path, the harder it is to get through."),
+${TC(200,190,"Same push, less flow when the path is narrow",'font-size="13"')}`,"Resistance is like a narrow pipe: the thinner and longer the path, the harder it is to get through.")+
+FG(`${[["🚗","Car jumper cables","0.004 Ω",0.004],["🏠","House wiring (15 m)","0.12 Ω",0.12],["🔌","USB charging cable","0.3 Ω",0.3],["🎧","Headphone cable","3 Ω",3],["🍞","Toaster element","15 Ω",15],["🟫","Resistor in your kit","220 Ω",220],["✋","Your body (dry)","100,000 Ω",100000]].map(([e,n,t,v],i)=>{const w=(62+(Math.log10(v)+3)/8*160).toFixed(0),col=["#1f9d55","#1f9d55","#2563d9","#2563d9","#f28c18","#f28c18","#e0372b"][i];return `${TX(6,26+i*28,e+" "+n,'font-size="13"')}<rect x="170" y="${11+i*28}" width="${w}" height="22" rx="6" fill="${col}"/>${TX(178,27+i*28,t,'fill="#fff" font-weight="600" font-size="13"')}`}).join("")}
+${TC(200,222,"Squished scale: every ruler step = 10× more",'font-weight="600"')}`,"Resistance of everyday things. Thick, short copper barely resists. Thin wires, heating wires and resistors resist a lot.","0 0 400 232"),
 
 ()=>FI("vir",`<svg viewBox="0 0 400 190" role="img" aria-label="The Ohm's law triangle with V on top and I and R below">
 <path d="M200 14 L330 176 H70 Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><line x1="122" y1="110" x2="278" y2="110" stroke="currentColor" stroke-width="3"/><line x1="200" y1="110" x2="200" y2="176" stroke="currentColor" stroke-width="3"/>
@@ -997,6 +1004,22 @@ ${TX(8,20,"current in the coil pushes and pulls on the magnet",'font-size="12"')
 ()=>FG(`${[["½× speed: giant voice",1.5,C.b],["1× speed: normal",3,C.g],["2× speed: chipmunk!",6,C.r]].map(([n,f,c],i)=>`${TX(10,20+i*62,n,'font-weight="600" font-size="13"')}<path d="${sine(10,46+i*62,380,16,f,200)}" fill="none" stroke="${c}" stroke-width="3"/>`).join("")}`,"The speed trick: play the same numbers faster and every wave squeezes together, so the pitch goes up.")
 ]
 ];
+const MATFIG=()=>{const T=(x,y,t,o="")=>`<text x="${x}" y="${y}" ${o} font-family="Fredoka,sans-serif" font-size="22" fill="currentColor">${t}</text>`,W="#e0372b",K="currentColor";
+return FI("mat",`<svg viewBox="0 36 640 252" role="img" aria-label="Side view of a pressure-mat alarm: cardboard and foil layers with a holey sponge between, wired to a battery and buzzer">
+<g class="foot" style="transition:transform .35s"><g class="pulse">${T(320,56,"Step here",'text-anchor="middle" font-weight="600"')}<line x1="320" y1="66" x2="320" y2="106" stroke="${K}" stroke-width="3"/><path d="M311 98 L320 110 L329 98" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/></g></g>
+<rect x="200" y="174" width="240" height="12" rx="2" fill="#c9a26b"/><rect x="200" y="170" width="240" height="4" fill="#b9c0c9"/>
+<g class="sponge" style="transition:transform .35s;transform-box:view-box;transform-origin:0 170px">${[[200,35],[260,50],[335,50],[410,30]].map(([x,w])=>`<rect x="${x}" y="136" width="${w}" height="34" fill="#f2d36a"/>`).join("")}</g>
+<g class="sparks" style="opacity:0;transition:opacity .2s">${[247.5,322.5,397.5].map(x=>`<circle cx="${x}" cy="169" r="6" fill="${C.o}"/>`).join("")}</g>
+<g class="top" style="transition:transform .35s"><rect x="200" y="120" width="240" height="12" rx="2" fill="#c9a26b"/><rect x="200" y="132" width="240" height="4" fill="#b9c0c9"/><line x1="440" y1="134" x2="465" y2="134" stroke="${W}" stroke-width="3"/></g>
+<line class="vw" x1="465" y1="66" x2="465" y2="134" stroke="${W}" stroke-width="3" style="transition:transform .35s;transform-box:view-box;transform-origin:0 66px"/>
+<path d="M465 68 H485" fill="none" stroke="${W}" stroke-width="3"/>
+<path d="M595 68 H625 V258 H605 M440 172 H455 V258 H485" fill="none" stroke="${K}" stroke-width="3"/>
+<rect x="485" y="48" width="110" height="40" rx="8" fill="var(--card)" stroke="${K}" stroke-width="2"/>${T(540,76,"Battery",'text-anchor="middle" font-weight="600"')}${T(472,58,"+",`fill="${W}" font-weight="700"`)}
+<rect class="bz" x="485" y="238" width="120" height="40" rx="8" fill="var(--card)" stroke="${K}" stroke-width="2" style="transition:fill .2s"/>${T(545,266,"Buzzer",'text-anchor="middle" font-weight="600"')}
+<g class="waves" style="opacity:0;transition:opacity .2s"><path d="M531 228 Q545 219 559 228" fill="none" stroke="${C.o}" stroke-width="3"/><path d="M521 219 Q545 203 569 219" fill="none" stroke="${C.o}" stroke-width="3"/></g>
+${[[130,"Cardboard + foil"],[160,"Sponge with holes"],[190,"Foil + cardboard"]].map(([y,t])=>`<line x1="192" y1="${y-6}" x2="198" y2="${y-5}" stroke="${K}" stroke-width="1.5" opacity=".5"/>${T(189,y,t,'text-anchor="end"')}`).join("")}
+<line x1="322" y1="190" x2="322" y2="204" stroke="${K}" stroke-width="1.5" opacity=".5"/>${T(280,226,"Foils touch through the holes",'text-anchor="middle"')}
+</svg><div class="vrow"><button class="vbtn">Step on the mat</button></div><p class="vout"></p>`,"The mat is a big switch. Stepping squashes the sponge, the foils meet through the holes, and the loop closes.")};
 
 VIS.push(
 /* ===== 10 What is a microcontroller? ===== */
@@ -1169,7 +1192,7 @@ ${TX(4,140,"black → COM",'font-size="12" font-weight="600"')}${TX(300,140,"red
 
 /* ===== 17 Design like an engineer ===== */
 [
-()=>FI("steps",`<div class="vsteps">${["Ask","Imagine","Plan","Create","Test","Improve"].map((s,i)=>`<button class="vbtn" data-k="${i}">${i+1}. ${s}</button>`).join("")}</div><div class="vcard" aria-live="polite"></div>`,"Try it: step through the design process with the Plant Buddy."),
+()=>FI("steps",`<div class="vsteps">${["Ask","Imagine","Plan","Create","Test","Improve"].map((s,i)=>`<button class="vbtn" data-k="${i}">${i+1}. ${s}</button>`).join("")}</div><div class="vstepcard" aria-live="polite"></div>`,"Try it: step through the design process with the Plant Buddy."),
 
 ()=>FG(`${CARD(8,10,186,180)}${CARD(206,10,186,180)}${TC(101,34,"Criteria: success looks like…",'font-weight="600" font-size="12" fill="'+C.g+'"')}${TC(299,34,"Constraints: limits",'font-weight="600" font-size="12" fill="'+C.r+'"')}
 ${["waters when soil is dry","runs a week on batteries","never spills"].map((t,i)=>`<rect x="20" y="${48+i*44}" width="162" height="36" rx="6" fill="#fde68a" transform="rotate(${[-2,1.5,-1][i]} 101 ${66+i*44})"/>${TC(101,71+i*44,t,'font-size="12" fill="#16191f"')}`).join("")}
@@ -1202,7 +1225,7 @@ VI.pickb=el=>{const a={};const v=q(el,".vpick");["a","b","c"].forEach(g=>qa(el,"
   v.innerHTML=`<b>Try: ${r[0]}</b><br>${r[1]}`}};
 VI.adc=el=>{const l=q(el,".lvl"),n=q(el,".num");sliders(el,v=>{const h=v.v/3.3*100;l.setAttribute("y",(120-h).toFixed(1));l.setAttribute("height",Math.max(1,h).toFixed(1));n.textContent=Math.round(v.v/3.3*4095);return{v:v.v.toFixed(2)+" V"}})};
 VI.ifel=el=>{const hi=(on,a,b)=>{q(el,a).setAttribute("stroke",on?"#f2b705":"currentColor");q(el,a).setAttribute("stroke-width",on?6:3);q(el,b).style.opacity=on?1:.3};sliders(el,v=>{const y=v.v>200;hi(y,".py",".by");hi(!y,".pn",".bn")})};
-VI.steps=el=>{const T=[["🤔 Ask","What's the problem, and who is it for?","“My plant keeps drying out when we forget to water it.”"],["💭 Imagine","Brainstorm lots of ideas. No judging yet!","A reminder light? A buzzer? A tiny pump?"],["📐 Plan","Pick one, sketch it, list parts, draw a block diagram.","Soil sensor → board → pump."],["🔧 Create","Build a first working version. It doesn't have to be pretty.","Breadboard + cup of water + pump."],["🧪 Test","Does it meet the requirements? Measure, don't guess.","Dry soil → pump runs 3 s? PASS."],["🔁 Improve","Fix what failed and go around again.","Add a light that warns when the tank is empty."]],c=q(el,".vcard");
+VI.steps=el=>{const T=[["🤔 Ask","What's the problem, and who is it for?","“My plant keeps drying out when we forget to water it.”"],["💭 Imagine","Brainstorm lots of ideas. No judging yet!","A reminder light? A buzzer? A tiny pump?"],["📐 Plan","Pick one, sketch it, list parts, draw a block diagram.","Soil sensor → board → pump."],["🔧 Create","Build a first working version. It doesn't have to be pretty.","Breadboard + cup of water + pump."],["🧪 Test","Does it meet the requirements? Measure, don't guess.","Dry soil → pump runs 3 s? PASS."],["🔁 Improve","Fix what failed and go around again.","Add a light that warns when the tank is empty."]],c=q(el,".vstepcard");
  const set=k=>{qa(el,".vbtn").forEach((b,i)=>b.classList.toggle("on",i===k));c.innerHTML=`<b>${T[k][0]}</b><p>${T[k][1]}</p><p class="small"><i>Plant Buddy: ${T[k][2]}</i></p>${k<5?`<button class="vbtn nx">Next step →</button>`:`<button class="vbtn nx">Back to Ask ↺</button>`}`;q(c,".nx").onclick=()=>set((k+1)%6)};
  qa(el,".vsteps .vbtn").forEach(b=>b.onclick=()=>set(+b.dataset.k));set(0)};
 VI.bbx=el=>{const H=qa(el,".h"),out=q(el,".vout");H.forEach(h=>h.onclick=()=>{const c=+h.dataset.c,r=+h.dataset.r;let grp,msg;
@@ -1236,6 +1259,13 @@ VI.heat=el=>{const r=q(el,".res"),f=q(el,".fumes"),m=q(el,".meter"),out=q(el,".v
  out.textContent=`${I.toFixed(3)} × ${I.toFixed(3)} × 220 = ${P.toFixed(2)} W · `+(P>.25?"Too hot for a ¼ W resistor!":P>.15?"Getting warm. Close to the limit.":"Comfortable.");return{i:v.i+" mA"}})};
 VI.pot=el=>{const w=q(el,".wiper"),k=q(el,".knob"),t=q(el,".vread"),out=q(el,".vout");sliders(el,v=>{const f=v.k/100,y=135-f*100,V=3.3*f;w.setAttribute("transform",`translate(0 ${y.toFixed(1)})`);k.setAttribute("transform",`rotate(${(-135+270*f).toFixed(0)} 250 85)`);t.textContent=V.toFixed(2)+" V";out.textContent=`The board's ADC would read about ${Math.round(f*4095)} out of 4095.`;return{k:v.k+"%"}})};
 VI.rgb=el=>{const m=q(el,".mix"),h=q(el,".halo"),t=q(el,".hex");sliders(el,v=>{const c=`rgb(${v.r},${v.g},${v.b})`;m.setAttribute("fill",c);h.setAttribute("fill",c);t.textContent="#"+[v.r,v.g,v.b].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase()})};
+VI.mat=el=>{let on=0,ctx,osc;const b=q(el,".vbtn"),out=q(el,".vout"),s=(c,t)=>q(el,c).style.transform=t;
+ const set=()=>{s(".top",on?"translateY(34px)":"");s(".foot",on?"translateY(34px)":"");s(".sponge",on?"scaleY(.12)":"");s(".vw",on?"scaleY(1.5)":"");
+  q(el,".sparks").style.opacity=q(el,".waves").style.opacity=on?1:0;q(el,".bz").setAttribute("fill",on?C.y:"var(--card)");
+  b.textContent=on?"Step off":"Step on the mat";b.classList.toggle("on",!!on);
+  out.innerHTML=on?"<b>Circuit closed:</b> BEEEEP! Intruder alert!":"<b>Circuit open:</b> the sponge keeps the foils apart, so the buzzer is quiet.";
+  try{if(on){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();const g=ctx.createGain();g.gain.value=.04;osc.frequency.value=2300;osc.connect(g).connect(ctx.destination);osc.start()}else if(osc){osc.stop();osc=null}}catch(e){}};
+ b.onclick=()=>{on=!on;set()};set()};
 
 /* ---------- course content: units 1 and 2 ---------- */
 const units=[
@@ -1326,6 +1356,7 @@ M.push({u:1,t:"Open, closed and short circuits",pic:"short",
  terms:[["Closed circuit","A complete loop; current flows"],["Open circuit","A gap in the loop; no current"],["Short circuit","A low-resistance shortcut from + to −"],["Fuse","Safety part that melts to stop too much current"],["Continuity","Whether two points are connected; a multimeter beeps"]],
  build:{type:"circuit",title:"Build: add an on/off switch",tools:["wire","bulb","sw"],goal:"switch",hint:"Build a working bulb loop first. Then swap one wire for a switch. Tap the switch to open and close it and check the bulb follows.",example:{"h1-0":{t:"wire"},"h1-1":{t:"bulb"},"h1-2":{t:"sw",on:true},"v1-3":{t:"wire"},"h2-2":{t:"wire"},"h2-1":{t:"wire"},"h2-0":{t:"wire"}}},
  play:"short",
+ deckvis:()=>MATFIG(),
  deck:"<b>Pressure-mat alarm:</b> tape foil to two pieces of cardboard with a sponge with holes between them. Step on it and the foil touches, closing the circuit and sounding a buzzer. Great for a \"keep out of my room\" alarm.",
  quiz:[["A switch that is “off” makes the circuit…",["Closed","Open","Short"],1,"Off puts a gap in the loop, so it's open."],
  ["Why is a short circuit dangerous?",["No current flows","A huge current flows and things get hot","The light gets too bright"],1,"Almost no resistance means a very big current, which makes heat."],
@@ -1723,6 +1754,35 @@ M.push({u:4,t:"Design like an engineer",pic:"cycle",
  ["Why test one piece at a time?",["It finds problems much faster","It's required by law","It uses less battery"],0,"If one piece fails, you know exactly where the problem is."]],
  note:"Invent something! Write the problem, three requirements, two constraints, and draw a block diagram of your idea."});
 
+/* ---------- Unit 1 recap module (inserted after Module 4) ---------- */
+const RECAP1 = {u:1, t:"Unit 1 Recap: Electricity", pic:"atoms", nw:true, kind:"recap",
+ mission:"Watch the 3-minute speed run, check the formula sheet, then prove you've got Unit 1 on the big quiz.",
+ video:{local:"unit1-recap.mp4", title:"Unit 1 Recap: Electricity", len:209},
+ bonus:[],
+ learn:[
+  ["Module 1: What electricity is", `<p>Everything is made of <b>atoms</b>. Electrons carry a negative charge, and opposite charges pull together. In <b>conductors</b> like copper, free electrons can drift from atom to atom; <b>insulators</b> like plastic hold them tight. That drift is <b>current</b>, and it only flows around a complete loop called a <b>circuit</b>: a source, a path, a load and often a control.</p><p>The wire is already full of electrons, so the push reaches the far end instantly, like a tube full of marbles. Diagrams show <b>conventional current</b> going + to −, even though electrons really drift − to +.</p>`],
+  ["Module 2: Volts, amps and ohms", `<p><b>Voltage</b> (V) is the push. <b>Current</b> (A) is the flow. <b>Resistance</b> (Ω) slows the flow. <b>Ohm's law</b> ties them together: <b>V = I × R</b>. <b>Power</b> is how fast energy is used: <b>P = V × I</b>, in watts.</p><ul><li>1 A = 1,000 mA, and 1 kΩ = 1,000 Ω.</li><li>Shortcut: volts ÷ kΩ = mA.</li></ul>`],
+  ["Module 3: Open, closed and short circuits", `<p>A <b>closed</b> circuit is a complete loop. An <b>open</b> circuit has a gap, so nothing flows anywhere in that loop. A <b>short</b> is a shortcut with almost no resistance from + straight back to −. Ohm's law says that means a huge current and lots of heat. Fuses are a backup, not a plan: connect the battery last.</p><p>When something doesn't work, use the <b>5-step check</b>: power, loop, direction, connections, shorts.</p>`],
+  ["Module 4: Series and parallel", `<p><b>Series</b> = one path. Same current everywhere, the voltage is shared, resistances add, and one break stops everything. <b>Parallel</b> = many paths. Every branch gets the full voltage, branch currents add, total resistance goes down, and the others keep working if one breaks.</p><p>Your house is wired in parallel. Old holiday lights were in series.</p>`],
+  ["Your formula sheet", `<table class="fsheet"><tr><th>To find</th><th>Use</th><th>Example</th></tr><tr><td>Voltage</td><td>V = I × R</td><td>0.02 A × 220 Ω = 4.4 V</td></tr><tr><td>Current</td><td>I = V ÷ R</td><td>9 V ÷ 450 Ω = 0.02 A</td></tr><tr><td>Resistance</td><td>R = V ÷ I</td><td>5 V ÷ 0.01 A = 500 Ω</td></tr><tr><td>Power</td><td>P = V × I</td><td>9 V × 0.02 A = 0.18 W</td></tr><tr><td>Milliamps</td><td>V ÷ kΩ = mA</td><td>5 V ÷ 1 kΩ = 5 mA</td></tr><tr><td>Series total</td><td>R1 + R2</td><td>100 + 100 = 200 Ω</td></tr><tr><td>Parallel total (two)</td><td>(R1 × R2) ÷ (R1 + R2)</td><td>(100 × 100) ÷ 200 = 50 Ω</td></tr></table>`]
+ ],
+ quiz:[
+  ["Which of these is a conductor?",["Rubber","Copper","Glass","Dry wood"],1,"Copper has free electrons that can drift, so current flows through it easily."],
+  ["Why does a light turn on instantly, even though electrons drift slowly?",["Electrons travel at the speed of light","The wire is already full of electrons, like a tube of marbles","The battery fires electrons really fast","Bulbs store electricity"],1,"Push one marble in and one pops out the far end right away. The push travels fast even though each electron moves slowly."],
+  ["What does every circuit need for current to flow?",["A switch","A complete loop","A resistor","Wall power"],1,"No complete loop, no current. A switch is just a way to open and close the loop."],
+  ["Voltage is best described as…",["the flow","the push","what slows the flow","the heat"],1,"Voltage is the push. Current is the flow. Resistance slows it down."],
+  ["How many milliamps are in 1 amp?",["10","100","1,000","1,000,000"],2,"Milli means one-thousandth, so 1 A = 1,000 mA."],
+  ["A 9 V battery is connected across 450 Ω. What is the current?",["0.02 A (20 mA)","2 A","4,050 A","0.2 A"],0,"I = V ÷ R = 9 ÷ 450 = 0.02 A, which is 20 mA."],
+  ["Using the shortcut, 5 V across 1 kΩ gives…",["5 mA","50 mA","0.5 mA","5 A"],0,"Volts ÷ kilohms = milliamps: 5 ÷ 1 = 5 mA."],
+  ["What is a short circuit?",["A circuit with short wires","A path with almost no resistance from + straight to −","Any circuit with a switch","A circuit with a gap in it"],1,"With almost no resistance, Ohm's law gives a huge current and lots of heat. (A gap is an open circuit.)"],
+  ["Two identical bulbs are in series on a 9 V battery. How much voltage does each get?",["9 V","4.5 V","18 V","3 V"],1,"In series the parts share the push, so each identical bulb gets half: 4.5 V."],
+  ["Two 100 Ω resistors are in parallel. What is the total?",["200 Ω","100 Ω","50 Ω","0 Ω"],2,"(100 × 100) ÷ (100 + 100) = 10,000 ÷ 200 = 50 Ω. Parallel totals are always smaller than the smallest resistor."]
+ ],
+ note:"Without looking, write V = I × R and use it to solve one problem of your own. Then list the 5-step check from memory. Which part of Unit 1 was hardest, and how did you figure it out?"
+};
+M.splice(4, 0, RECAP1);
+VIS.splice(4, 0, [VIS[0][3], VIS[1][3], VIS[2][3], VIS[3][2]]);
+
 /* ---------- extra play: board comparison chart ---------- */
 sims.compare=el=>{let key="speed";const lab={speed:["Speed (MHz, fastest core)",b=>b.speed],ram:["Working memory (KB)",b=>b.ram]};
  const draw=()=>{const [t,f]=lab[key],max=Math.log10(Math.max(...BOARDS.map(f)));
@@ -1734,16 +1794,20 @@ sims.compare=el=>{let key="speed";const lab={speed:["Speed (MHz, fastest core)",
 
 /* ---------- state, XP, badges ---------- */
 const KEY="mb3-state";
-const ST0=()=>({xp:{},done:{},qfirst:{}});
+const ST0=()=>({xp:{},done:{},qfirst:{},ver:2});
 let CLOUD=null;
 const keyFor=u=>u?KEY+":"+u.uid:KEY;
-function loadLocal(u){const s=ST0();try{const r=localStorage.getItem(keyFor(u));if(r)Object.assign(s,JSON.parse(r))}catch(e){}return s}
+function migrate(o){if(!o||o.ver>=2)return o;const sh=n=>+n>=5?+n+1:+n,x={},d={},q={};
+ for(const [k,v] of Object.entries(o.xp||{})){const m=/^([a-z])(\d+)(.*)$/.exec(k);x[m?m[1]+sh(m[2])+m[3]:k]=v}
+ for(const k in o.done||{})d[sh(k)]=o.done[k];for(const k in o.qfirst||{})q[sh(k)]=o.qfirst[k];
+ return {...o,xp:x,done:d,qfirst:q,ver:2}}
+function loadLocal(u){const s=ST0();try{const r=localStorage.getItem(keyFor(u));if(r)Object.assign(s,migrate(JSON.parse(r)))}catch(e){}return s}
 function mergeS(a,b){const o=ST0();for(const k of ["xp","qfirst"])for(const x of [a[k]||{},b[k]||{}])for(const [i,v] of Object.entries(x))o[k][i]=Math.max(o[k][i]||0,v);for(const x of [a.done||{},b.done||{}])for(const i in x)o.done[i]=1;return o}
 let S=loadLocal(null);
 const save=()=>{try{localStorage.setItem(keyFor(CLOUD&&CLOUD.user),JSON.stringify(S))}catch(e){}cloudPush()};
 let pushT=0;
 function cloudPush(now){if(!CLOUD||!CLOUD.user)return;clearTimeout(pushT);const go=()=>{const {F,db,user}=CLOUD;F.setDoc(F.doc(db,"makerBasics",user.uid),{s:JSON.stringify(S),name:user.displayName||"",updated:Date.now()}).then(()=>{if(CLOUD.state!=="ok"){CLOUD.state="ok";renderAcct()}}).catch(()=>{CLOUD.state="err";renderAcct()})};if(now)go();else pushT=setTimeout(go,1200)}
-async function cloudPull(u){const {F,db}=CLOUD;const snap=await F.getDoc(F.doc(db,"makerBasics",u.uid));return snap.exists()&&snap.data().s?Object.assign(ST0(),JSON.parse(snap.data().s)):ST0()}
+async function cloudPull(u){const {F,db}=CLOUD;const snap=await F.getDoc(F.doc(db,"makerBasics",u.uid));return snap.exists()&&snap.data().s?Object.assign(ST0(),migrate(JSON.parse(snap.data().s))):ST0()}
 function cloudInit(){
  const cfg=window.MB_FIREBASE,F=window.MBFire;
  if(!F||!cfg||!cfg.apiKey||location.protocol==="file:")return;
@@ -1789,8 +1853,8 @@ const badgeSVG=(c,on)=>`<svg viewBox="0 0 60 60" width="56" height="56" aria-hid
 
 /* ---------- timing ---------- */
 const words=h=>h.replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
-M.forEach(m=>{const w=words(m.learn.map(s=>s[0]+" "+s[1]).join(" ")+m.tryit+m.mistakes.join(" ")+m.deck);
- m.read=Math.ceil(w/125);m.min=m.read+4+(m.play?1:0)+3+1;m.vmin=Math.ceil(m.video.len/60)});
+let _no=0;M.forEach(m=>{m.no=m.kind==='recap'?0:++_no;const w=words(m.learn.map(s=>s[0]+" "+s[1]).join(" ")+(m.tryit||"")+(m.mistakes||[]).join(" ")+(m.deck||""));
+ m.read=Math.ceil(w/125);m.min=m.read+(m.build?4:0)+(m.play?1:0)+(m.quiz.length>5?5:3)+1;m.vmin=Math.ceil(m.video.len/60)});
 const TOTAL=M.reduce((a,m)=>a+m.min,0),VTOTAL=M.reduce((a,m)=>a+m.vmin,0);
 window.__course={M,get TOTAL(){return TOTAL},get VTOTAL(){return VTOTAL}};
 const fmt=m=>`${Math.floor(m/60)} h ${m%60} min`,fmtLen=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
@@ -1798,7 +1862,7 @@ const fmt=m=>`${Math.floor(m/60)} h ${m%60} min`,fmtLen=s=>`${Math.floor(s/60)}:
 /* ---------- video cards ---------- */
 const EMBED=true;
 const ytUrl=v=>`https://www.youtube.com/watch?v=${v.id}${v.start?`&t=${v.start}s`:""}`;
-function videoCard(v,i){const thumb=EMBED?`<img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy">`:`<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#16191f"/><circle cx="60" cy="40" r="80" fill="${units[M[i-1].u-1].wire}" opacity=".5"/><circle cx="290" cy="170" r="70" fill="#2563d9" opacity=".35"/></svg>`;
+function videoCard(v,i){if(v.local)return `<div class="vcard"><video controls playsinline preload="metadata" src="${v.local}" title="${v.title}"></video></div>`;const thumb=EMBED?`<img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy">`:`<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#16191f"/><circle cx="60" cy="40" r="80" fill="${units[M[i-1].u-1].wire}" opacity=".5"/><circle cx="290" cy="170" r="70" fill="#2563d9" opacity=".35"/></svg>`;
  return `<div class="vcard" id="vbox"><button class="vplay" id="vplay" aria-label="Play video: ${v.title}">${thumb}<span class="pbtn"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66 7.5C65.2 4.6 63 2.4 60.1 1.6 54.8 0 34 0 34 0S13.2 0 7.9 1.6C5 2.4 2.8 4.6 2 7.5 0 12.8 0 24 0 24s0 11.2 2 16.5c.8 2.9 3 5.1 5.9 5.9C13.2 48 34 48 34 48s20.8 0 26.1-1.6c2.9-.8 5.1-3 5.9-5.9C68 35.2 68 24 68 24s0-11.2-2-16.5z" fill="#e0372b"/><path d="M27 34V14l18 10z" fill="#fff"/></svg></span><span class="vt"><b>${v.title}</b><small>${v.ch} · ${fmtLen(v.len)}${v.start?` (starts at ${fmtLen(v.start)})`:""}</small></span></button></div>
  ${EMBED&&location.protocol!=="file:"?"":`<p class="small">Opens on YouTube in a new tab. Come back here when it's done.</p>`}`}
 function playVideo(v){if(!EMBED||location.protocol==="file:"){window.open(ytUrl(v),"_blank","noopener");return}
@@ -1810,14 +1874,14 @@ function home(){
  const n=Object.keys(S.done).length,x=XP(),li=level(x),nx=LEVELS[li+1];
  const next=M.findIndex((m,i)=>!S.done[i+1])+1||1;
  const unitRows=units.map(u=>`<div class="unit" style="--wire:${u.wire}"><div class="ulabel">Unit ${u.n}: ${u.name}<small>${u.sub}</small></div><div class="chips">${
-  M.map((m,i)=>m.u===u.n?`<button class="chipbtn" data-go="module-${i+1}"><span class="n">Module ${i+1}${i===10?' · NEW':''}</span><span class="t">${m.t}</span><span class="m"><span>${m.min} min</span>${S.done[i+1]?'<span class="done">Done</span>':''}</span></button>`:'').join('')}</div></div>`).join('');
+  M.map((m,i)=>m.u===u.n?`<button class="chipbtn" data-go="module-${i+1}"><span class="n">${m.kind==='recap'?'Unit '+m.u+' recap':'Module '+m.no}${m.nw?' · NEW':''}</span><span class="t">${m.t}</span><span class="m"><span>${m.min} min</span>${S.done[i+1]?'<span class="done">Done</span>':''}</span></button>`:'').join('')}</div></div>`).join('');
  $("#app").innerHTML=`<header class="hero"><div class="wrap herogrid">
   <div><p class="kicker">Maker Basics</p><h1>Learn electronics by building it</h1><p class="lead">Electricity, parts, maker boards and real building skills, with circuits you build yourself, videos, and challenges. Then use what you learn to invent your own gadgets.</p>
-  <div class="meta"><span class="pill">17 modules</span><span class="pill">${fmt(TOTAL)} of lessons</span><span class="pill">+ ${fmt(VTOTAL)} of videos</span></div>
+  <div class="meta"><span class="pill">17 modules + recap</span><span class="pill">${fmt(TOTAL)} of lessons</span><span class="pill">+ ${fmt(VTOTAL)} of videos</span></div>
   <div class="acct">${acctHTML()}</div><div class="row" style="margin-top:16px"><button class="primary big-btn" data-go="module-${next}">${n?'Continue: Module '+next:'Start Module 1'} →</button></div></div>
   <div class="levelcard"><div class="lvl">${badgeSVG("#f2b705",true)}<div><small>Level ${li+1}</small><b>${LEVELS[li][1]}</b></div></div>
    <div class="xpbar"><i style="width:${nx?((x-LEVELS[li][0])/(nx[0]-LEVELS[li][0])*100):100}%"></i></div>
-   <p class="small"><b id="hudxp">${x}</b> XP${nx?` · ${nx[0]-x} to ${nx[1]}`:" · top level!"}</p><p class="small">${n} of 17 modules done</p></div></div></header>
+   <p class="small"><b id="hudxp">${x}</b> XP${nx?` · ${nx[0]-x} to ${nx[1]}`:" · top level!"}</p><p class="small">${n} of ${M.length} modules done</p></div></div></header>
  <div class="band"><div class="wrap">
  <h2 class="sec">Course map</h2><div class="board">${unitRows}</div>
  <h2 class="sec">Badges</h2><div class="badges">${BADGES.map(b=>{const on=b[2]();return `<div class="badge ${on?'on':''}">${badgeSVG(b[3],on)}<span>${b[1]}</span></div>`}).join("")}</div>
@@ -1836,37 +1900,38 @@ function quizHTML(m){return m.quiz.map((q,qi)=>`<div class="q"><p>${qi+1}. ${q[0
 let qtried={};
 function module(i){
  const m=M[i-1],u=units[m.u-1];qtried={};
- const nav=[["learn","Learn"],["build","Build"],m.play?["play","Play"]:null,["watch","Watch"],["check","Check"],["notebook","Notebook"]].filter(Boolean);
+ const nav=[["learn","Learn"],m.build?["build","Build"]:null,m.play?["play","Play"]:null,["watch","Watch"],["check","Check"],["notebook","Notebook"]].filter(Boolean);
  $("#app").innerHTML=`<header class="mhead" style="--wire:${u.wire}"><div class="wrap narrow">
-  <div class="crumbs"><button data-go="home">← Course map</button><span class="acct">${acctHTML()}</span><span class="pill">Unit ${u.n}: ${u.name}</span><span class="pill">Module ${i} of 17</span><span class="pill">${m.min} min + ${m.vmin} min video</span><span class="pill">⚡ <b id="hudxp">${XP()}</b> XP</span></div>
+  <div class="crumbs"><button data-go="home">← Course map</button><span class="acct">${acctHTML()}</span><span class="pill">Unit ${u.n}: ${u.name}</span><span class="pill">${m.kind==='recap'?'Unit '+m.u+' recap':'Module '+m.no+' of 17'}</span><span class="pill">${m.min} min + ${m.vmin} min video</span><span class="pill">⚡ <b id="hudxp">${XP()}</b> XP</span></div>
   <h1>${m.t}</h1><p class="mission"><b>Your mission:</b> ${m.mission}</p></div></header>
  <nav class="jump"><div class="wrap narrow scroll">${nav.map(n=>`<a href="#module-${i}" data-jump="${n[0]}">${n[1]}</a>`).join("")}</div></nav>
  <div class="band"><div class="wrap narrow lesson">
   <section id="s-learn"><span class="tag" style="background:#2563d9">Learn</span><figure class="pic">${pics[m.pic]()}</figure>
    ${m.learn.map((s,j)=>`<div class="lsec"><h3>${s[0]}</h3>${addVis(s[1],VIS[i-1]&&VIS[i-1][j])}</div>`).join("")}
-   <div class="tryit"><h3>Worked examples</h3>${m.tryit}</div>
-   <div class="oops"><h3>Common mistakes</h3><ul>${m.mistakes.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-   <div class="terms"><h3>Key words</h3><dl>${m.terms.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join("")}</dl></div>
-   <div class="deck"><h3>Build idea</h3><p style="margin:0">${m.deck}</p></div></section>
-  <section id="s-build"><span class="tag" style="background:#1f9d55">Build</span><h3>${m.build.title}</h3>${S.xp["b"+i]?'<p class="small">Already completed ✓ (play again any time)</p>':''}<div class="sim" id="build"></div></section>
+   ${m.tryit?`<div class="tryit"><h3>Worked examples</h3>${m.tryit}</div>`:""}
+   ${m.mistakes?`<div class="oops"><h3>Common mistakes</h3><ul>${m.mistakes.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+   ${m.terms?`<div class="terms"><h3>Key words</h3><dl>${m.terms.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join("")}</dl></div>`:""}
+   ${m.deck?`<div class="deck"><h3>Build idea</h3><p style="margin:0">${m.deck}</p>${m.deckvis?m.deckvis():""}</div>`:""}</section>
+  ${m.build?`<section id="s-build"><span class="tag" style="background:#1f9d55">Build</span><h3>${m.build.title}</h3>${S.xp["b"+i]?'<p class="small">Already completed ✓ (play again any time)</p>':''}<div class="sim" id="build"></div></section>`:""}
   ${m.play?`<section id="s-play"><span class="tag" style="background:#8a3fd1">Play</span><div class="sim" id="play"></div></section>`:""}
   <section id="s-watch"><span class="tag" style="background:#e0372b">Watch</span>${videoCard(m.video,i)}
    <div class="row"><button id="watched">${S.xp["v"+i]?'Watched ✓':'I watched it (+10 XP)'}</button></div>
    ${m.bonus.length?`<details class="more"><summary>Want more? Extra videos (optional)</summary><ul>${m.bonus.map(b=>`<li><a href="${ytUrl(b)}" target="_blank" rel="noopener">${b.title}</a> <span class="small">${b.ch} · ${fmtLen(b.len)}</span></li>`).join("")}</ul></details>`:""}</section>
-  <section id="s-check" class="quiz"><span class="tag" style="background:#0f766e">Check</span><h3>Quick check</h3><p class="small">Get it right on the first try for +10 XP each.</p>${quizHTML(m)}</section>
+  <section id="s-check" class="quiz"><span class="tag" style="background:#0f766e">Check</span><h3>${m.kind==='recap'?'Unit '+m.u+' quiz':'Quick check'}</h3><p class="small">Get it right on the first try for +10 XP each.</p>${quizHTML(m)}</section>
   <section id="s-notebook" class="note"><span class="tag" style="background:#d99a00">Notebook</span><h3>For your engineering notebook</h3><p style="margin:0">${m.note}</p></section>
   <div class="nav">${i>1?`<button data-go="module-${i-1}">← Back</button>`:'<span></span>'}<button class="primary" id="finish">${S.done[i]?'Done! Next module →':'Finish module (+20 XP) →'}</button></div>
  </div></div>`;
  const win=peek=>{if(peek){toast("Nice! Build it yourself (Clear, then try) to earn XP.");return}award("b"+i,30,"Build complete!");celebrate($("#build"))};
  const B=m.build;
- if(B.type==="circuit")circuitBuilder($("#build"),{...B,goal:GOALS[B.goal]},win);
+ if(!B){}
+ else if(B.type==="circuit")circuitBuilder($("#build"),{...B,goal:GOALS[B.goal]},win);
  else if(B.type==="bread")breadboardBuilder($("#build"),{},win);
  else games[B.game]($("#build"),win);
  if(m.play)sims[m.play]($("#play"));
  document.querySelectorAll("[data-vi]").forEach(el=>{try{VI[el.dataset.vi](el)}catch(e){console.error(e)}});
- $("#vplay").onclick=()=>playVideo(m.video);
+ if($("#vplay"))$("#vplay").onclick=()=>playVideo(m.video);
  $("#watched").onclick=e=>{award("v"+i,10,"Video watched");e.target.textContent="Watched ✓"};
- $("#finish").onclick=()=>{if(!S.done[i]){S.done[i]=1;save();award("f"+i,20,"Module finished")}location.hash=i<17?`module-${i+1}`:"home"};
+ $("#finish").onclick=()=>{if(!S.done[i]){S.done[i]=1;save();award("f"+i,20,"Module finished")}location.hash=i<M.length?`module-${i+1}`:"home"};
  document.querySelectorAll("[data-jump]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById("s-"+a.dataset.jump).scrollIntoView({behavior:"smooth"})});
  window.scrollTo(0,0);
 }
@@ -1899,7 +1964,7 @@ document.addEventListener("click",e=>{
   document.getElementById("why"+qi).textContent=(right?"Yes! ":"Not quite. ")+q[3];
   if(first&&right&&!S.xp[`q${i}-${qi}`]){award(`q${i}-${qi}`,10,"Correct first try");S.qfirst[i]=(S.qfirst[i]||0)+1;save()}}
 });
-const route=()=>{const h=location.hash.slice(1);const m=/^module-(\d+)$/.exec(h);if(m&&+m[1]>=1&&+m[1]<=17)module(+m[1]);else home()};
+const route=()=>{const h=location.hash.slice(1);const m=/^module-(\d+)$/.exec(h);if(m&&+m[1]>=1&&+m[1]<=M.length)module(+m[1]);else home()};
 window.addEventListener("hashchange",route);cloudInit();route();
 
 }
