@@ -176,6 +176,19 @@ select{font:16px Lexend,sans-serif;min-height:44px;padding:6px 10px;border-radiu
 .fsheet{width:100%;border-collapse:collapse;font-size:16px}.fsheet th,.fsheet td{border:1px solid var(--line);padding:8px 10px;text-align:left}.fsheet th{background:var(--pic)}
 @media(max-width:600px){.fsheet{font-size:14px}.fsheet th,.fsheet td{padding:6px}}
 
+.chipbtn.apx{background:#7c4dcc}.chipbtn.apx .n,.chipbtn.apx .m{color:#e6dcf7}
+.btnlink{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#16191f;border-radius:999px;padding:10px 18px;font:600 16px Fredoka,sans-serif;text-decoration:none}
+.btnlink:hover{outline:3px solid var(--yel);outline-offset:2px}
+.vtools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:6px}
+.vtools input[type=search]{flex:1 1 220px;font:16px Lexend,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+.vf{display:flex;flex-wrap:wrap;gap:6px}.vf button{min-height:36px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 14px Lexend,sans-serif;cursor:pointer}
+.vf button.on{background:var(--wire,#16191f);border-color:var(--wire,#16191f);color:#fff}.vf button[data-u="0"].on{background:#7c4dcc;border-color:#7c4dcc}
+.vaz{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.vsec{margin:22px 0}.vsec h2{margin:0 0 10px}.vletter{font:700 26px Fredoka,sans-serif;color:#7c4dcc}
+.vsec .terms dl div{display:flex;flex-direction:column;gap:4px}
+.vtag{min-height:0;align-self:flex-start;margin-top:4px;border:0;border-left:4px solid var(--wire);background:var(--bg);color:var(--soft);font:500 12px Lexend,sans-serif;padding:3px 8px;border-radius:0;cursor:pointer;text-align:left}
+.vtag:hover{color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -1024,6 +1037,48 @@ return FI("mat",`<svg viewBox="0 36 640 252" role="img" aria-label="Side view of
 ${[[130,"Cardboard + foil"],[160,"Sponge with holes"],[190,"Foil + cardboard"]].map(([y,t])=>`<line x1="194" y1="${y-6}" x2="199" y2="${y-5}" stroke="${K}" stroke-width="1.5" opacity=".5"/>${T(192,y,t,'text-anchor="end"')}`).join("")}
 <line x1="322" y1="190" x2="322" y2="204" stroke="${K}" stroke-width="1.5" opacity=".5"/>${T(280,226,"Foils touch through the holes",'text-anchor="middle"')}
 </svg><div class="vrow"><button class="vbtn">Step on the mat</button></div><p class="vout"></p>`,"The mat is a big switch. Stepping squashes the sponge, the foils meet through the holes, and the loop closes.")};
+const CARDFIG=()=>{const T=(x,y,t,o="")=>`<text x="${x}" y="${y}" ${o} font-family="Fredoka,sans-serif" font-size="20" fill="currentColor">${t}</text>`,P=(x,y,t,o="")=>`<text x="${x}" y="${y}" ${o} font-family="Fredoka,sans-serif" font-size="17" fill="#444441">${t}</text>`,CU="#c8743a";
+return FI("card",`<svg viewBox="66 8 556 332" role="img" aria-label="Top view of a paper light-up card: copper tape runs from a coin cell to an LED and onto a corner tab that folds onto the battery">
+<rect x="200" y="40" width="320" height="260" rx="4" fill="#fbf7ec" stroke="#b4b2a9" stroke-width="1.5"/>
+<path d="M460 110 V240 H384 M356 240 H240 V62 H520" fill="none" stroke="${CU}" stroke-width="10" stroke-linejoin="round"/>
+<circle class="glow" cx="370" cy="240" r="32" fill="#fac775" style="opacity:0;transition:opacity .3s"/>
+<line x1="350" y1="240" x2="358" y2="240" stroke="#888780" stroke-width="3"/><line x1="382" y1="240" x2="390" y2="240" stroke="#888780" stroke-width="3"/>
+<circle class="led" cx="370" cy="240" r="13" fill="#f09595" stroke="#a32d2d" stroke-width="1.5" style="transition:fill .3s"/>
+<text x="352" y="224" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#a32d2d" text-anchor="middle">+</text>
+<circle cx="460" cy="110" r="29" fill="#d3d1c7" stroke="#5f5e5a" stroke-width="1.5"/>
+<text x="460" y="112" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="#2c2c2a">+</text>
+<text x="460" y="128" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" fill="#444441">3 V</text>
+${P(270,108,"Coin cell,")}${P(270,128,"+ side up")}
+<line x1="352" y1="118" x2="428" y2="114" stroke="#888780" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="520" y1="40" x2="520" y2="140" stroke="#888780" stroke-width="1.5" stroke-dasharray="5 5"/>
+<g class="tab" style="transition:transform .45s ease;transform-box:view-box;transform-origin:520px 0">
+<rect x="520" y="40" width="80" height="100" fill="#f4eedc" stroke="#b4b2a9" stroke-width="1.5"/>
+<path d="M520 62 H560 V110" fill="none" stroke="${CU}" stroke-width="10" stroke-linejoin="round"/>
+<rect x="547" y="97" width="26" height="26" rx="3" fill="${CU}"/></g>
+${T(543,30,"Fold this corner",'text-anchor="middle" font-weight="600"')}
+<line x1="190" y1="145" x2="233" y2="145" stroke="currentColor" stroke-width="1.5" opacity=".5"/>${T(186,151,"Copper tape",'text-anchor="end"')}
+<line x1="190" y1="275" x2="203" y2="275" stroke="currentColor" stroke-width="1.5" opacity=".5"/>${T(186,281,"Paper card",'text-anchor="end"')}
+<line x1="370" y1="258" x2="370" y2="308" stroke="currentColor" stroke-width="1.5" opacity=".5"/>${T(370,330,"LED: long leg (+) toward the fold",'text-anchor="middle"')}
+</svg><div class="vrow"><button class="vbtn fold">Fold the corner</button><button class="vbtn rgb" aria-pressed="false">RGB bonus</button></div><p class="vout"></p>`,"The folded corner is the switch: its copper pad presses on the battery's + side and closes the loop.")};
+const REACTFIG=()=>{const T=(x,y,t,o="")=>`<text x="${x}" y="${y}" ${o} font-family="Fredoka,sans-serif" font-size="18" fill="currentColor">${t}</text>`,K=(x,y,t,o="")=>`<text x="${x}" y="${y}" ${o} font-family="Fredoka,sans-serif" font-size="15" fill="#b4b2a9">${t}</text>`;
+return FI("react",`<svg viewBox="20 6 640 334" role="img" aria-label="Reaction-time game: a board with an LED and two player buttons, plus signal traces that show each button's press edge">
+<circle class="glow" cx="340" cy="50" r="34" fill="#fac775" style="opacity:0;transition:opacity .15s"/>
+<circle class="led" cx="340" cy="50" r="17" fill="#d3d1c7" stroke="#5f5e5a" stroke-width="1.5"/>
+<line x1="340" y1="67" x2="340" y2="76" stroke="#888780" stroke-width="3"/><rect x="333" y="76" width="14" height="18" rx="2" fill="#d3d1c7" stroke="#5f5e5a"/><line x1="340" y1="94" x2="340" y2="100" stroke="#888780" stroke-width="3"/>
+${T(368,56,"LED")}${T(358,92,"220 Ω")}
+<rect x="270" y="100" width="140" height="110" rx="10" fill="#2c2c2a"/>
+<text x="340" y="167" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="600" fill="#f1efe8">Board</text>
+${K(340,120,"D5",'text-anchor="middle"')}${K(280,150,"D2")}${K(400,150,"D3",'text-anchor="end"')}
+<line x1="156" y1="155" x2="270" y2="155" stroke="#888780" stroke-width="3"/><line x1="410" y1="155" x2="524" y2="155" stroke="#888780" stroke-width="3"/>
+<g class="pb p0" style="cursor:pointer"><circle cx="120" cy="155" r="38" fill="#f0997b" stroke="#993c1d" stroke-width="2"/><text x="120" y="163" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" font-weight="700" fill="#712b13">A</text></g>
+<g class="pb p1" style="cursor:pointer"><circle cx="560" cy="155" r="38" fill="#85b7eb" stroke="#185fa5" stroke-width="2"/><text x="560" y="163" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" font-weight="700" fill="#0c447c">L</text></g>
+${T(120,216,"Player 1",'text-anchor="middle" font-weight="600"')}${T(560,216,"Player 2",'text-anchor="middle" font-weight="600"')}
+${T(340,238,"Each button connects its pin to GND",'text-anchor="middle" font-size="16"')}
+${T(32,268,"P1 pin",'font-size="16"')}${T(32,308,"P2 pin",'font-size="16"')}
+<line class="mk" x1="0" y1="250" x2="0" y2="334" stroke="#ef9f27" stroke-width="2" stroke-dasharray="5 4" style="opacity:0"/>
+<path class="t0" fill="none" stroke="#d85a30" stroke-width="3" d="M100 262 H640"/><path class="t1" fill="none" stroke="#378add" stroke-width="3" d="M100 302 H640"/>
+${T(0,290,"",'class="l0" font-size="17" font-weight="600"')}${T(0,330,"",'class="l1" font-size="17" font-weight="600"')}
+</svg><div class="vrow"><button class="vbtn go">Start round</button></div><p class="vout"></p>`,"Each press makes the pin drop from HIGH to LOW: that's the edge. The zigzag after it is bounce, which the code ignores.")};
 
 VIS.push(
 /* ===== 10 What is a microcontroller? ===== */
@@ -1270,6 +1325,29 @@ VI.mat=el=>{let on=0,ctx,osc;const b=q(el,".vbtn"),out=q(el,".vout"),s=(c,t)=>q(
   out.innerHTML=on?"<b>Circuit closed:</b> BEEEEP! Intruder alert!":"<b>Circuit open:</b> the sponge keeps the foils apart, so the buzzer is quiet.";
   try{if(on){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();const g=ctx.createGain();g.gain.value=.04;osc.frequency.value=2300;osc.connect(g).connect(ctx.destination);osc.start()}else if(osc){osc.stop();osc=null}}catch(e){}};
  b.onclick=()=>{on=!on;set()};set()};
+VI.card=el=>{let on=0,rg=0,k=0,t=null;const C=[["#f09595","#e24b4a"],["#9fe1cb","#1d9e75"],["#85b7eb","#378add"],["#ed93b1","#d4537e"],["#fac775","#ef9f27"]];
+ const fb=q(el,".fold"),rb=q(el,".rgb"),out=q(el,".vout"),led=q(el,".led"),glow=q(el,".glow");
+ const set=()=>{const c=rg?C[k%C.length]:C[0];q(el,".tab").style.transform=on?"scaleX(-1)":"";led.setAttribute("fill",on?c[1]:"#f09595");glow.setAttribute("fill",c[0]);glow.style.opacity=on?.7:0;
+  fb.textContent=on?"Unfold":"Fold the corner";fb.classList.toggle("on",!!on);rb.classList.toggle("on",!!rg);rb.setAttribute("aria-pressed",!!rg);
+  out.innerHTML=on?(rg?"<b>Loop closed:</b> the RGB LED cycles through colors.":"<b>Loop closed:</b> the copper pad touches the battery's + side, so the LED glows."):"<b>Corner open:</b> there's a gap in the loop, so the LED is off."};
+ fb.onclick=()=>{on=!on;set()};
+ rb.onclick=()=>{rg=!rg;clearInterval(t);if(rg)t=setInterval(()=>{if(!el.isConnected){clearInterval(t);return}k++;set()},700);set()};set()};
+VI.react=el=>{const W=6000,X=t=>Math.min(640,100+t/W*540);let st="idle",t0=0,ledT=0,tm=null,pr=[null,null],shown=false;
+ const out=q(el,".vout"),gb=q(el,".go"),say=h=>out.innerHTML=h;
+ const led=on=>{q(el,".led").setAttribute("fill",on?"#ef9f27":"#d3d1c7");q(el,".glow").style.opacity=on?.75:0};
+ const trace=i=>{const y=i?302:262,p=q(el,".t"+i),l=q(el,".l"+i);if(pr[i]==null){p.setAttribute("d",`M100 ${y} H640`);l.textContent="";return}
+  const x=X(pr[i]),lo=y+22;p.setAttribute("d",`M100 ${y} H${x} V${lo} l3 -12 l3 12 l3 -7 l3 7 H${Math.min(640,x+60)} V${y} H640`);
+  l.setAttribute("x",Math.min(500,x+10));l.setAttribute("y",y-7);l.textContent=pr[i]<ledT?"edge (too soon!)":`edge: ${Math.round(pr[i]-ledT)} ms`};
+ const draw=()=>{trace(0);trace(1);const m=q(el,".mk");m.setAttribute("x1",X(ledT));m.setAttribute("x2",X(ledT));m.style.opacity=shown?1:0};
+ const start=()=>{clearTimeout(tm);pr=[null,null];shown=false;st="wait";t0=performance.now();ledT=1500+Math.random()*2500;led(false);draw();say("<b>Get ready…</b> wait for the LED!");gb.textContent="Restart";
+  tm=setTimeout(()=>{if(st!=="wait"||!el.isConnected)return;st="go";shown=true;led(true);draw();say("<b>GO!</b> Press now!")},ledT)};
+ const press=i=>{if(st==="idle"||pr[i]!=null)return;const t=performance.now()-t0;pr[i]=t;
+  if(st==="wait"){clearTimeout(tm);st="done";say(`<b>Player ${i+1} pressed too soon.</b> Player ${2-i} wins!`)}
+  else if(st==="go"){st="done";say(`<b>Player ${i+1} wins!</b> Reaction time: ${Math.round(t-ledT)} ms`)}draw()};
+ gb.onclick=start;q(el,".p0").onclick=()=>press(0);q(el,".p1").onclick=()=>press(1);
+ const kd=e=>{if(!el.isConnected){removeEventListener("keydown",kd);return}if(e.target.closest&&e.target.closest("input,textarea"))return;const k=e.key.toLowerCase();if(k==="a")press(0);if(k==="l")press(1)};
+ addEventListener("keydown",kd);
+ say("Press <b>Start round</b>, wait for the LED, then tap your button (or press <b>A</b> / <b>L</b> on a keyboard). Too soon is a foul!")};
 
 /* ---------- course content: units 1 and 2 ---------- */
 const units=[
@@ -1447,6 +1525,7 @@ M.push({u:2,t:"LEDs and diodes",pic:"led",
  terms:[["Diode","One-way part for current"],["Anode","+ side; the long leg on an LED"],["Cathode","− side; the short leg and flat edge"],["Forward voltage","Voltage an LED needs to turn on"],["Current-limiting resistor","Resistor that keeps LED current safe"]],
  build:{type:"circuit",title:"Build: light an LED safely",tools:["wire","led","res"],goal:"led",hint:"Make a loop with a resistor AND an LED in it. If the LED stays dark, tap it with the LED tool to flip it around.",example:{"h1-0":{t:"wire"},"h1-1":{t:"res"},"h1-2":{t:"led",dir:0},"v1-3":{t:"wire"},"h2-2":{t:"wire"},"h2-1":{t:"wire"},"h2-0":{t:"wire"}}},
  play:"led",
+ deckvis:()=>CARDFIG(),
  deck:"<b>Light-up card:</b> stick copper tape on paper, add a 3 V coin cell and an LED, and fold a corner of the page as a switch. Bonus: use an RGB LED and make it change color.",
  quiz:[["An LED only lights when…",["Current flows the right way, anode to cathode","It's cold","It's in parallel"],0,"It's a one-way door."],
  ["The longer leg is the…",["Cathode (−)","Anode (+)"],1,"Long leg = plus."],
@@ -1473,6 +1552,7 @@ M.push({u:2,t:"Switches and buttons",pic:"button",
  terms:[["Momentary","Only changes while pressed"],["Floating","An input connected to nothing; reads randomly"],["Pull-up resistor","Holds an input HIGH until pulled LOW"],["Active-low","Pressed reads LOW"],["Debounce","Ignoring the quick bounces after a press"]],
  build:{type:"circuit",title:"Build: a button-controlled light",tools:["wire","led","res","btn"],goal:"button",hint:"Build the safe LED loop from the last module, then swap one wire for a push button. Hold the button to test it.",example:{"h1-0":{t:"wire"},"h1-1":{t:"res"},"h1-2":{t:"led",dir:0},"v1-3":{t:"wire"},"h2-2":{t:"wire"},"h2-1":{t:"btn"},"h2-0":{t:"wire"}}},
  play:"pullup",
+ deckvis:()=>REACTFIG(),
  deck:"<b>Reaction-time game:</b> an LED lights up after a random wait, and two players race to press their button first. The code has to debounce the buttons and catch the exact moment of the press: an edge!",
  quiz:[["A push button that springs back is called…",["Momentary","Toggle","Floating"],0,"It only changes while pressed."],
  ["With a pull-up resistor, a pressed button reads…",["HIGH","LOW"],1,"Pressing connects the pin to ground."],
@@ -1787,6 +1867,157 @@ const RECAP1 = {u:1, t:"Unit 1 Recap: Electricity", pic:"atoms", nw:true, kind:"
 M.splice(4, 0, RECAP1);
 VIS.splice(4, 0, [VIS[0][3], VIS[1][3], VIS[2][3], VIS[3][2]]);
 
+/* Vocabulary list: [module index (1-based, as in #module-N), term, 6th-grade definition] */
+const VOCAB=[
+[1,"Atom","The tiny building block that everything is made of. It has protons in the middle and electrons zooming around them."],
+[1,"Proton","A particle in the center of an atom with a positive (+) charge."],
+[1,"Electron","A tiny particle with a negative (−) charge. In metals, some electrons can move from atom to atom, and that movement is electricity."],
+[1,"Charge","A property of particles that makes them push or pull on each other. Opposite charges (+ and −) attract; matching charges repel."],
+[1,"Static electricity","Charge that builds up and sits still, then jumps all at once, like the zap you get from a doorknob."],
+[1,"Conductor","A material that lets electricity flow through it easily. Copper wire is a great conductor."],
+[1,"Insulator","A material that blocks electricity. The plastic coating on a wire is an insulator."],
+[1,"Current","The flow of electric charge around a circuit. It's measured in amps."],
+[1,"Circuit","A complete loop that electricity travels around: from the power source, through the parts, and back again."],
+[1,"Source","The part that gives the push in a circuit, like a battery or USB port."],
+[1,"Load","The part in a circuit that uses the electricity to do a job, like a bulb, motor or speaker."],
+[1,"Switch","A part that opens or closes a gap in a circuit to turn it off or on."],
+[1,"Conventional current","The way circuit diagrams show current flowing: from + to −. (The electrons actually drift the other way.)"],
+[1,"DC (direct current)","Electricity that always flows in one direction. Batteries and USB give DC."],
+[1,"AC (alternating current)","Electricity that switches direction back and forth many times a second. Wall outlets give AC, and it's dangerous, so it's for adults only."],
+[2,"Voltage","How hard electricity is being pushed around a circuit. More voltage means a bigger push."],
+[2,"Volt (V)","The unit for voltage. An AA battery is 1.5 volts."],
+[2,"Amp (A)","The unit for current, or how much electricity is flowing. 1 amp = 1,000 milliamps."],
+[2,"Milliamp (mA)","One thousandth of an amp. An LED uses about 10 to 20 milliamps."],
+[2,"Resistance","How much a part slows down the flow of electricity. Thin, long or special materials resist more."],
+[2,"Ohm (Ω)","The unit for resistance. The symbol Ω is the Greek letter omega."],
+[2,"Kilohm (kΩ)","1,000 ohms. A 10 kΩ resistor has 10,000 ohms of resistance."],
+[2,"Ohm's law","The rule that connects voltage, current and resistance: V = I × R. If you know two, you can find the third."],
+[2,"Power","How fast electricity is being used, or how much work it does each second. Power = volts × amps."],
+[2,"Watt (W)","The unit for power. A phone charger uses about 10 watts; a toaster uses over 800."],
+[3,"Closed circuit","A complete loop with no gaps, so current can flow and things turn on."],
+[3,"Open circuit","A circuit with a gap in it, so no current can flow. A switch that's off makes an open circuit."],
+[3,"Short circuit","An accidental shortcut that lets current skip the load and rush from + to −. It makes wires and batteries hot, so avoid it!"],
+[3,"Fuse","A safety part with a thin wire inside that melts on purpose when too much current flows, which stops the circuit."],
+[3,"Continuity","Whether two points are connected by a path electricity can follow. A multimeter beeps when there's continuity."],
+[3,"Troubleshooting","Finding and fixing what's wrong, step by step: power, loop, direction, connections, shorts."],
+[4,"Series circuit","A circuit where parts are connected one after another in a single loop. If one part breaks, everything stops."],
+[4,"Parallel circuit","A circuit where parts sit side by side, each with its own path to the battery. If one part breaks, the others keep working."],
+[4,"Branch","One of the separate paths in a parallel circuit."],
+[4,"Total resistance","The overall resistance the battery 'feels' from all the parts together."],
+[6,"Resistor","A part that adds a set amount of resistance to a circuit, to control how much current flows."],
+[6,"Color code","Colored stripes on a resistor that tell you its resistance. Red-red-brown means 220 Ω."],
+[6,"Multiplier","The resistor band that tells you how many zeros to add after the first digits."],
+[6,"Tolerance","How close a part is guaranteed to be to its labeled value. A gold band means within 5%."],
+[6,"Power rating","The most power a part can handle before it gets too hot. Small resistors can handle about ¼ watt."],
+[6,"Voltage divider","Two resistors in a row that turn a voltage into a smaller voltage at the point between them."],
+[6,"Potentiometer","A knob or slider that's an adjustable voltage divider. Turning it changes the voltage at the middle pin."],
+[7,"Diode","A part that lets current flow only one way, like a one-way door."],
+[7,"LED","Light-emitting diode: a diode that glows when current flows through it the right way."],
+[7,"Anode","The + side of an LED or diode. On an LED, it's the longer leg."],
+[7,"Cathode","The − side of an LED or diode. On an LED, it's the shorter leg, next to the flat edge."],
+[7,"Forward voltage","The voltage an LED needs before it turns on. Red needs about 2 V; blue and white need about 3 V."],
+[7,"Current-limiting resistor","A resistor placed in line with an LED so it doesn't get too much current and burn out."],
+[7,"RGB LED","An LED with red, green and blue lights inside. Mixing them makes almost any color."],
+[8,"Push button","A switch you press. Most push buttons are momentary: they spring back when you let go."],
+[8,"Momentary switch","A switch that only stays on while you hold it, like a doorbell button."],
+[8,"Toggle switch","A switch that stays where you put it, like a light switch."],
+[8,"Input","A signal going into a board, like a button press or a sensor reading."],
+[8,"Floating input","An input pin that isn't connected to anything, so it reads random values."],
+[8,"Pull-up resistor","A resistor that gently holds an input HIGH until a button connects it to ground (LOW)."],
+[8,"Pull-down resistor","A resistor that gently holds an input LOW until a button connects it to power (HIGH)."],
+[8,"HIGH and LOW","The two digital signals a pin can read or send: HIGH means power is on (like 3.3 V); LOW means 0 V."],
+[8,"Ground (GND)","The 0-volt side of a circuit, where current returns. Usually the − side."],
+[8,"Active-low","When pressing a button makes the pin read LOW instead of HIGH. Common with pull-up resistors."],
+[8,"Debounce","Ignoring the quick, messy flickers that happen when metal contacts first touch, so one press counts once."],
+[8,"Edge","The moment a signal changes, like HIGH to LOW. Acting on edges means one action per press."],
+[9,"Battery","A package of chemicals that pushes electrons out one end, through your circuit, and back in the other."],
+[9,"Electrolyte","The chemical inside a battery that lets the reaction happen between its two ends."],
+[9,"mAh (milliamp-hours)","How much energy a battery holds. A 2,000 mAh battery can give 100 mA for about 20 hours."],
+[9,"Nominal voltage","A battery's normal, typical voltage. A LiPo battery is 3.7 V."],
+[9,"Regulator","A chip that turns a changing voltage into a steady one, like 3.3 V, so your board works even as the battery runs down."],
+[9,"LiPo","Lithium polymer: a flat, light, rechargeable battery. Never bend, poke or crush one."],
+[9,"Rechargeable","A battery you can fill back up with a charger, instead of throwing it away."],
+[10,"Sound wave","A vibration that travels through the air by squashing and stretching it."],
+[10,"Frequency (Hz)","How many times something vibrates or repeats each second. In sound, frequency sets the pitch."],
+[10,"Hertz (Hz)","The unit for frequency: one cycle per second."],
+[10,"Pitch","How high or low a sound is. Faster vibrations make a higher pitch."],
+[10,"Amplitude","How big a vibration is. In sound, bigger amplitude means louder."],
+[10,"Octave","Doubling (or halving) a sound's frequency. It sounds like the same note, just higher or lower."],
+[10,"Speaker","A part that turns electricity into sound by using a magnet and coil to shake a cone."],
+[10,"Microphone","A part that turns sound into an electrical signal."],
+[10,"MEMS microphone","A microphone built as a tiny chip. Phones and smart speakers use them."],
+[10,"Amplifier","A part that makes a weak signal strong enough to drive a speaker."],
+[11,"Microcontroller","A tiny computer on a single chip that runs one program, over and over, to control a gadget."],
+[11,"CPU","Central processing unit: the part of a chip that follows your program's instructions."],
+[11,"Clock","The steady beat that keeps a chip in time. 240 MHz means 240 million ticks per second."],
+[11,"Flash memory","Memory that keeps your program saved, even when the power is off."],
+[11,"RAM","Working memory a chip uses while it runs. It's wiped when the power goes off."],
+[11,"GPIO","General-purpose input/output: pins you can set as inputs (to read) or outputs (to control)."],
+[11,"Output","A signal coming out of a board to control something, like turning on an LED or a motor."],
+[11,"Sensor","A part that measures something in the world, like light, distance, temperature or motion."],
+[11,"Upload","Sending your finished program from the computer to the board over a USB cable."],
+[12,"Single-board computer","A whole computer on one small board, with an operating system, like a Raspberry Pi."],
+[12,"Operating system","The main software that runs a computer and its apps, like Linux, Windows or macOS."],
+[12,"Ecosystem","Everything around a board that helps you use it: add-ons, tutorials, code libraries and a community."],
+[12,"Wi-Fi and Bluetooth","Wireless ways for a board to talk. Wi-Fi connects to the internet; Bluetooth connects to nearby devices like phones."],
+[12,"STEMMA QT / Qwiic","A small 4-pin plug system that lets you chain I2C boards together without soldering."],
+[13,"Analog","Smoothly changing, with any value in between, like a dimmer or a sound wave."],
+[13,"Digital","Having only two states, on or off (1 or 0), like a light switch."],
+[13,"Binary","A number system that uses only 0s and 1s. Computers store everything in binary."],
+[13,"Bit","One binary digit: a single 0 or 1."],
+[13,"Byte","A group of 8 bits. One byte can hold a number from 0 to 255."],
+[13,"Hexadecimal","A base-16 number system that uses 0–9 and A–F, written like 0x3A. It's a shorter way to write binary."],
+[13,"ADC","Analog-to-digital converter: the part of a chip that turns a voltage into a number."],
+[13,"Sample","One measurement of a signal at a moment in time."],
+[13,"Sample rate","How many samples are taken each second. Voice recordings often use 16,000 per second."],
+[14,"PWM","Pulse-width modulation: switching a pin on and off very fast so it acts like it's partly on, like dimming an LED."],
+[14,"Duty cycle","The percent of time a PWM signal is on. 50% duty means on half the time."],
+[14,"analogWrite()","The Arduino command that sets PWM on a pin, from 0 (off) to 255 (always on)."],
+[14,"Servo","A motor that turns to an exact angle, set by the length of its PWM pulses."],
+[15,"Protocol","An agreed set of rules for how chips send messages to each other."],
+[15,"Serial","Sending data one bit at a time, in a line."],
+[15,"I2C","A protocol where many devices share just two wires (SDA and SCL), and each one has its own address."],
+[15,"I2C address","A device's 'name' on the shared I2C wires, written in hex like 0x36."],
+[15,"SDA and SCL","The two I2C wires. SDA carries the data; SCL carries the clock beat."],
+[15,"SPI","A fast protocol with more wires, used for things like memory cards and screens."],
+[15,"Chip select (CS)","An SPI wire that tells one device, 'You're the one listening now.'"],
+[15,"I2S","A protocol made for sending sound, used by digital microphones and amplifiers."],
+[15,"UART","A simple serial connection between two devices, like your board and your computer."],
+[15,"Serial Monitor","A window in the Arduino software that shows messages your board sends, great for finding bugs."],
+[16,"Code","Instructions written for a computer or board to follow."],
+[16,"Sketch","What an Arduino program is called."],
+[16,"Arduino IDE","The app you use to write, check and upload code to your board."],
+[16,"setup()","The part of a sketch that runs once when the board turns on."],
+[16,"loop()","The part of a sketch that runs over and over, forever, after setup()."],
+[16,"Variable","A named box in your code that holds a value that can change, like volume = 120."],
+[16,"if statement","Code that makes a choice: if something is true, do this; otherwise, do that."],
+[16,"for loop","Code that repeats something a set number of times."],
+[16,"Function","A named chunk of code you can reuse, like blink()."],
+[16,"Library","Code someone else already wrote that you can add to your sketch to save time."],
+[16,"Compile","Translating your code into the chip's own language before uploading."],
+[16,"Bug","A mistake in code or wiring that stops something from working right. Fixing it is called debugging."],
+[16,"delay() and millis()","Two ways to wait in code. delay() freezes the board; millis() lets it keep checking buttons while it waits."],
+[17,"Breadboard","A board full of holes for building circuits without soldering. Metal clips underneath connect the holes."],
+[17,"Breadboard strip","A short row of 5 holes that are connected underneath."],
+[17,"Rail","The long rows along the edges of a breadboard, used for power (+) and ground (−)."],
+[17,"Jumper wire","A short wire with pins or sockets on the ends, used to connect parts on a breadboard."],
+[17,"Screw terminal","A connector that holds a wire tight with a small screw."],
+[17,"Multimeter","A tool that measures voltage, resistance and continuity."],
+[17,"Solder","A soft metal that melts to join parts together for good."],
+[17,"Soldering iron","A hot tool (over 300 °C) used to melt solder. Adults should help."],
+[17,"Tug test","Gently pulling on a wire to make sure it's connected tightly."],
+[18,"Engineering design process","The steps engineers follow: ask, imagine, plan, create, test, improve, then repeat."],
+[18,"Prototype","An early working version of an invention, built to test and improve."],
+[18,"Criteria","What your project must do to count as a success."],
+[18,"Constraints","The limits you have to work within, like time, money, parts and tools."],
+[18,"Block diagram","A simple drawing of the main parts of a project and how signals move between them."],
+[18,"Wiring diagram","A drawing that shows exactly which wire goes where, used when building."],
+[18,"Schematic","A circuit drawing that uses standard symbols for each part."],
+[18,"BOM","Bill of materials: a list of every part you need, with how many and how much they cost."],
+[18,"Test plan","A list of what you'll test, what should happen, and whether each test passed."],
+[18,"Engineering notebook","A journal where you record your ideas, sketches, tests, numbers and mistakes as you build."]
+];
+
 /* ---------- extra play: board comparison chart ---------- */
 sims.compare=el=>{let key="speed";const lab={speed:["Speed (MHz, fastest core)",b=>b.speed],ram:["Working memory (KB)",b=>b.ram]};
  const draw=()=>{const [t,f]=lab[key],max=Math.log10(Math.max(...BOARDS.map(f)));
@@ -1879,15 +2110,16 @@ function home(){
  const next=M.findIndex((m,i)=>!S.done[i+1])+1||1;
  const unitRows=units.map(u=>`<div class="unit" style="--wire:${u.wire}"><div class="ulabel">Unit ${u.n}: ${u.name}<small>${u.sub}</small></div><div class="chips">${
   M.map((m,i)=>m.u===u.n?`<button class="chipbtn" data-go="module-${i+1}"><span class="n">${m.kind==='recap'?'Unit '+m.u+' recap':'Module '+m.no}${m.nw?' · NEW':''}</span><span class="t">${m.t}</span><span class="m"><span>${m.min} min</span>${S.done[i+1]?'<span class="done">Done</span>':''}</span></button>`:'').join('')}</div></div>`).join('');
+ const apxRow=`<div class="unit" style="--wire:#7c4dcc"><div class="ulabel">Appendix<small>Extra help</small></div><div class="chips"><button class="chipbtn apx" data-go="appendix-vocab"><span class="n">Appendix A</span><span class="t">Vocabulary</span><span class="m"><span>${VOCAB.length} words</span><span>+ PDF</span></span></button></div></div>`;
  $("#app").innerHTML=`<header class="hero"><div class="wrap herogrid">
   <div><p class="kicker">Maker Basics</p><h1>Learn electronics by building it</h1><p class="lead">Electricity, parts, maker boards and real building skills, with circuits you build yourself, videos, and challenges. Then use what you learn to invent your own gadgets.</p>
-  <div class="meta"><span class="pill">17 modules + recap</span><span class="pill">${fmt(TOTAL)} of lessons</span><span class="pill">+ ${fmt(VTOTAL)} of videos</span></div>
+  <div class="meta"><span class="pill">17 modules + recap</span></div>
   <div class="acct">${acctHTML()}</div><div class="row" style="margin-top:16px"><button class="primary big-btn" data-go="module-${next}">${n?'Continue: Module '+next:'Start Module 1'} →</button></div></div>
   <div class="levelcard"><div class="lvl">${badgeSVG("#f2b705",true)}<div><small>Level ${li+1}</small><b>${LEVELS[li][1]}</b></div></div>
    <div class="xpbar"><i style="width:${nx?((x-LEVELS[li][0])/(nx[0]-LEVELS[li][0])*100):100}%"></i></div>
    <p class="small"><b id="hudxp">${x}</b> XP${nx?` · ${nx[0]-x} to ${nx[1]}`:" · top level!"}</p><p class="small">${n} of ${M.length} modules done</p></div></div></header>
  <div class="band"><div class="wrap">
- <h2 class="sec">Course map</h2><div class="board">${unitRows}</div>
+ <h2 class="sec">Course map</h2><div class="board">${unitRows}${apxRow}</div>
  <h2 class="sec">Badges</h2><div class="badges">${BADGES.map(b=>{const on=b[2]();return `<div class="badge ${on?'on':''}">${badgeSVG(b[3],on)}<span>${b[1]}</span></div>`}).join("")}</div>
  <div class="howto">
   <div class="card"><h3>How a module works</h3><p>Read the lesson, then <b>build</b> a working circuit or solve a challenge. Watch a short video, then finish with a 5-question check and a notebook question.</p></div>
@@ -1896,6 +2128,38 @@ function home(){
  </div>
  <p class="small" style="margin-top:14px">Works on phones, tablets and computers. ${CLOUD?'Sign in with Google and your progress and XP follow you to any device. Not signed in? Progress stays in this browser only.':'Progress and XP are saved in the browser you use, so stick to one device.'} Videos are from YouTube creators; a grown-up may want to preview them.</p>
  </div></div>`;
+}
+
+/* ---------- appendix: vocabulary ---------- */
+const VPDF="maker-basics-vocabulary.pdf";
+function vocab(){
+ const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+ let uf=0,az=false,qy="";
+ $("#app").innerHTML=`<header class="mhead" style="--wire:#7c4dcc"><div class="wrap narrow">
+  <div class="crumbs"><button data-go="home">← Course map</button><span class="acct">${acctHTML()}</span><span class="pill">Appendix A</span><span class="pill">${VOCAB.length} words</span></div>
+  <h1>Vocabulary</h1><p class="mission">Every key word from the course, explained simply. Tap a module tag to jump back to where it was taught.</p>
+  <div class="row" style="margin-top:14px"><a class="btnlink" href="${VPDF}" target="_blank" rel="noopener" download>⬇ Printable PDF</a></div></div></header>
+ <div class="band"><div class="wrap narrow lesson">
+  <div class="vtools"><input id="vq" type="search" placeholder="Search words…" aria-label="Search vocabulary" autocomplete="off">
+   <div class="vf" role="group" aria-label="Filter by unit"><button data-u="0" class="on">All</button>${units.map(u=>`<button data-u="${u.n}" style="--wire:${u.wire}">Unit ${u.n}</button>`).join("")}</div>
+   <label class="vaz"><input type="checkbox" id="vaz"> A–Z order</label></div>
+  <p class="small" id="vcount" aria-live="polite"></p><div id="vlist"></div></div></div>`;
+ const draw=()=>{const q=qy.trim().toLowerCase();
+  const rows=VOCAB.map(([mi,t,d])=>({mi,t,d,m:M[mi-1]})).filter(r=>(!uf||r.m.u===uf)&&(!q||r.t.toLowerCase().includes(q)||r.d.toLowerCase().includes(q)));
+  const card=r=>`<div><dt>${esc(r.t)}</dt><dd>${esc(r.d)}</dd><button class="vtag" data-go="module-${r.mi}" style="--wire:${units[r.m.u-1].wire}">Module ${r.m.no}: ${esc(r.m.t)}</button></div>`;
+  let h;
+  if(az){const s=[...rows].sort((a,b)=>a.t.localeCompare(b.t,undefined,{sensitivity:"base"}));const L={};s.forEach(r=>{const k=/[a-z]/i.test(r.t[0])?r.t[0].toUpperCase():"#";(L[k]=L[k]||[]).push(r)});
+   h=Object.keys(L).map(k=>`<section class="vsec"><h2 class="vletter">${k}</h2><div class="terms"><dl>${L[k].map(card).join("")}</dl></div></section>`).join("")}
+  else h=units.map(u=>{const r=rows.filter(x=>x.m.u===u.n);return r.length?`<section class="vsec"><h2 style="border-left:6px solid ${u.wire};padding-left:10px">Unit ${u.n}: ${u.name}</h2><div class="terms"><dl>${r.map(card).join("")}</dl></div></section>`:""}).join("");
+  $("#vlist").innerHTML=h||`<p>No words match “${esc(qy)}”. Try a shorter search.</p>`;
+  $("#vcount").textContent=rows.length===VOCAB.length?`Showing all ${rows.length} words`:`Showing ${rows.length} of ${VOCAB.length} words`};
+ $("#vq").oninput=e=>{qy=e.target.value;draw()};
+ $("#vaz").onchange=e=>{az=e.target.checked;draw()};
+ document.querySelectorAll(".vf button").forEach(b=>b.onclick=()=>{uf=+b.dataset.u;document.querySelectorAll(".vf button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+ draw();window.scrollTo(0,0);
+ if(!EMBED&&window.claude&&claude.use){const a=$(".btnlink");const dlp=claude.use("downloads");
+  a.onclick=async e=>{e.preventDefault();const dl=await dlp;if(!dl){window.open(VPDF,"_blank");return}
+   try{const blob=await (await fetch(VPDF)).blob();await dl.save({filename:VPDF,data:blob})}catch(err){if(err&&err.code&&err.code!=="declined")window.open(VPDF,"_blank")}}}
 }
 
 /* ---------- module page ---------- */
@@ -1969,7 +2233,7 @@ document.addEventListener("click",e=>{
   document.getElementById("why"+qi).textContent=(right?"Yes! ":"Not quite. ")+q[3];
   if(first&&right&&!S.xp[`q${i}-${qi}`]){award(`q${i}-${qi}`,10,"Correct first try");S.qfirst[i]=(S.qfirst[i]||0)+1;save()}}
 });
-const route=()=>{const h=location.hash.slice(1);const m=/^module-(\d+)$/.exec(h);if(m&&+m[1]>=1&&+m[1]<=M.length)module(+m[1]);else home()};
+const route=()=>{const h=location.hash.slice(1);const m=/^module-(\d+)$/.exec(h);if(m&&+m[1]>=1&&+m[1]<=M.length)module(+m[1]);else if(/^appendix/.test(h))vocab();else home()};
 window.addEventListener("hashchange",route);cloudInit();route();
 
 }
