@@ -505,6 +505,17 @@ window.DATA = {
    "how": "A small current into the middle leg lets a bigger current flow through the other two legs.",
    "fact": "The UNO's main chip has thousands of transistors inside. Your phone has billions!",
    "tip": "Save these for your own inventions after you finish the projects."
+  },
+  {
+   "id": "multimeter",
+   "name": "Multimeter",
+   "cat": "tools",
+   "qty": 0,
+   "icon": "📟",
+   "what": "A measuring tool for electricity. It can tell you volts, ohms, and whether two things are connected. It's not in the kit, but a basic one costs about as much as a pizza.",
+   "how": "Two probes touch the circuit: black always goes in the COM hole, red goes in the hole marked V and Ω. The dial picks what you measure: V with a straight line (DC volts), Ω (ohms), or the sound-wave symbol (beep test).",
+   "fact": "Engineers use a multimeter more than almost any other tool. It's how you stop guessing and start knowing.",
+   "tip": "Never use the 10A hole, and never measure a wall outlet. Batteries and the UNO only!"
   }
  ],
  "cats": [
@@ -551,6 +562,10 @@ window.DATA = {
   [
    "tiny",
    "Tiny parts"
+  ],
+  [
+   "tools",
+   "Tools (not in the kit)"
   ]
  ],
  "lessons": [
@@ -4214,6 +4229,383 @@ window.DATA = {
     "why": "Coils left on keep using power and get warm, even when the motor isn't moving."
    },
    "code": "// Project 3.6: Remote-control stepper\n// From the UNO Workshop guide for the ELEGOO UNO R3 kit\n\n// Stepper motor + IR remote: press VOL+ or VOL- to spin the motor\n// No IR library needed! The UNO reads the remote's light flashes itself.\n\n#include <Stepper.h>\n\nconst int IR_PIN = 12;          // IR receiver S pin\nconst int STEPS_PER_TURN = 2048; // the kit's stepper needs 2048 steps for one full turn\n\n// ULN2003 board: IN1=11, IN2=10, IN3=9, IN4=8 (the order 11, 9, 10, 8 is on purpose!)\nStepper myStepper(STEPS_PER_TURN, 11, 9, 10, 8);\n\n// How long does the IR pin stay at this level? (0 = waited too long)\nunsigned long readPulse(int level, unsigned long timeout = 20000) {\n  unsigned long start = micros();\n  while (digitalRead(IR_PIN) == level) {\n    if (micros() - start > timeout) return 0;\n  }\n  return micros() - start;\n}\n\n// Read one button press from the remote. Returns 0 if nothing was read.\nunsigned long readRemote() {\n  if (digitalRead(IR_PIN) != LOW) return 0;          // no signal yet\n  unsigned long t = readPulse(LOW);\n  if (t < 8000 || t > 10000) return 0;               // not the start signal\n  t = readPulse(HIGH);\n  if (t < 4000 || t > 5000) return 0;\n  unsigned long code = 0;\n  for (int i = 0; i < 32; i++) {                     // read 32 bits\n    t = readPulse(LOW);\n    if (t < 400 || t > 700) return 0;\n    t = readPulse(HIGH);\n    if (t == 0) return 0;\n    code <<= 1;\n    if (t > 1000) code |= 1;                         // long = 1, short = 0\n  }\n  return code;\n}\n\n// Turn off all 4 motor coils so the motor rests and stays cool\nvoid motorOff() {\n  digitalWrite(8, LOW);\n  digitalWrite(9, LOW);\n  digitalWrite(10, LOW);\n  digitalWrite(11, LOW);\n}\n\nvoid setup() {\n  pinMode(IR_PIN, INPUT);\n  myStepper.setSpeed(10);   // 10 turns per minute (gentle and strong)\n  Serial.begin(9600);\n  Serial.println(\"Press VOL+ or VOL- on the remote\");\n}\n\nvoid loop() {\n  unsigned long code = readRemote();\n  if (code == 0xFF629D) {            // VOL+ button\n    Serial.println(\"VOL+ : one turn clockwise\");\n    myStepper.step(STEPS_PER_TURN);\n    motorOff();\n  } else if (code == 0xFFA857) {     // VOL- button\n    Serial.println(\"VOL- : one turn counter-clockwise\");\n    myStepper.step(-STEPS_PER_TURN);\n    motorOff();\n  }\n}\n"
+  },
+  {
+   "id": "D.1",
+   "title": "Meet the multimeter",
+   "icon": "📟",
+   "level": 5,
+   "time": "40 min",
+   "blurb": "Measure batteries, resistors and a real circuit, then check whether the UNO measures voltage as well as your multimeter does.",
+   "learn": [
+    "How to set the dial for volts, ohms and the beep test",
+    "Why the voltages around a loop add up",
+    "How to find a bad wire without guessing"
+   ],
+   "parts": [
+    [
+     "multimeter",
+     1
+    ],
+    [
+     "uno",
+     1
+    ],
+    [
+     "breadboard",
+     1
+    ],
+    [
+     "battery",
+     1
+    ],
+    [
+     "led",
+     1
+    ],
+    [
+     "resistor",
+     "220Ω, 1kΩ and 10kΩ"
+    ],
+    [
+     "pot",
+     1
+    ],
+    [
+     "jumper",
+     6
+    ]
+   ],
+   "serial": true,
+   "intro": "This one has three parts. Part A: measure things that aren't plugged in. Part B: measure a working LED circuit. Part C: race the UNO against your multimeter. Black probe goes in COM, red probe goes in the V Ω hole, and they stay there the whole time.",
+   "safety": "Never plug a probe into the 10A or mA hole, and never measure a wall outlet. Everything in this kit is safe to touch with the probes.",
+   "steps": [
+    {
+     "kind": "place",
+     "text": "Part A. Turn the dial to V with a straight line (DC volts). If your meter has ranges, pick 20V. Touch red to the 9V battery's + and black to −. Write the number down."
+    },
+    {
+     "kind": "place",
+     "text": "Swap the probes around on the battery. The number gets a − sign in front. That tells you which side is +!"
+    },
+    {
+     "kind": "place",
+     "text": "Turn the dial to Ω. If it has ranges, pick 2k. Hold the 220Ω resistor's legs on the probes (don't touch the metal with your fingers). Write down the number, then try the 1kΩ and the 10kΩ (pick 20k for that one)."
+    },
+    {
+     "kind": "place",
+     "text": "Turn the dial to the beep symbol (it looks like a sound wave). Touch both probes together: beep! Now push two wires into the same breadboard row of 5 and touch one probe to each wire end. Beep means connected."
+    },
+    {
+     "kind": "place",
+     "text": "Part B. Build the LED circuit from project 2.1: the 220Ω resistor in a row with the LED's long leg, and the LED's short leg in its own row."
+    },
+    {
+     "kind": "wire",
+     "color": "red",
+     "text": "UNO 5V → the resistor's empty row.",
+     "pin": "5V",
+     "pin2": null
+    },
+    {
+     "kind": "wire",
+     "color": "black",
+     "text": "UNO GND → the row with the LED's short leg.",
+     "pin": "GND1",
+     "pin2": null
+    },
+    {
+     "kind": "place",
+     "text": "Plug in the USB. Dial on DC volts. Measure across the resistor (one probe on each leg), then across the LED. Add the two numbers together. Then measure from the red wire's row to the black wire's row."
+    },
+    {
+     "kind": "place",
+     "text": "Part C. Unplug the USB. Take out the LED circuit. Push the potentiometer into the breadboard so each of its 3 legs has its own row."
+    },
+    {
+     "kind": "wire",
+     "color": "red",
+     "text": "UNO 5V → the potentiometer's left leg.",
+     "pin": "5V",
+     "pin2": null
+    },
+    {
+     "kind": "wire",
+     "color": "black",
+     "text": "UNO GND → the potentiometer's right leg.",
+     "pin": "GND1",
+     "pin2": null
+    },
+    {
+     "kind": "wire",
+     "color": "yellow",
+     "text": "UNO A0 → the potentiometer's middle leg.",
+     "pin": "A0",
+     "pin2": null
+    },
+    {
+     "kind": "place",
+     "text": "Upload the code and open the Serial Monitor. Put the black probe in the GND row and the red probe on the middle leg's row. Turn the knob and compare the two screens."
+    }
+   ],
+   "expect": "The battery shows a bit more than 9V when it's new (like 9.4) and less when it's old. Resistors read very close to their label, like 218 instead of 220. In Part B, the LED takes about 2V and the resistor takes about 3V, and together they make about 5V, which matches the measurement from red wire to black wire. In Part C, the UNO's number and your meter's number match within a few hundredths of a volt.",
+   "clues": [
+    [
+     "analogRead(KNOB_PIN);",
+     "The UNO chops 0 to 5 volts into 1024 tiny steps and tells you which step it's on. Your multimeter does the same thing inside, just with more steps."
+    ],
+    [
+     "reading * 5.0 / 1023.0",
+     "Turns the step number back into volts. 1023 steps means 5 volts, so half way (about 512) means about 2.5 volts."
+    ],
+    [
+     "Voltages add up around a loop",
+     "The 5 volts from the UNO gets shared by every part in the loop. That's why the resistor's volts plus the LED's volts equal the total."
+    ]
+   ],
+   "tryit": [
+    "Swap the 220Ω resistor in Part B for the 1kΩ. Does the LED get more or fewer volts? Does the resistor? Do they still add up?",
+    "Be a math detective: divide the resistor's volts by 220. That's how much electricity is flowing, in amps. Multiply by 1000 to get milliamps (mA). You just used Ohm's law!",
+    "Measure the UNO's 3.3V pin. Then check the 5V pin when the UNO runs from the 9V battery instead of USB. Which is closer to exactly 5?",
+    "Use the beep test to find out which legs of a push button are joined inside, with no pressing and then while pressing."
+   ],
+   "fix": [
+    "The screen shows 1 or OL? The number is too big for the range you picked. Turn to a bigger range.",
+    "Reading is 0 when it shouldn't be? Make sure the probes are in COM and V Ω, and that the dial is on V with the straight line, not the wavy line.",
+    "Resistor reading wanders around? Your fingers are part of the circuit. Only touch the plastic parts of the probes.",
+    "UNO and meter don't match? Check that the black probe is on GND, not just any row."
+   ],
+   "quiz": {
+    "q": "An LED gets 2 volts and its resistor gets 3 volts. How many volts is the battery or UNO giving the loop?",
+    "options": [
+     "2 volts",
+     "3 volts",
+     "5 volts",
+     "6 volts"
+    ],
+    "answer": 2,
+    "why": "The voltages around a loop add up to the total: 2 + 3 = 5 volts."
+   },
+   "code": "// Project D.1: Meet the multimeter\n// From the UNO Workshop guide for the ELEGOO UNO R3 kit\n\n// The UNO can measure voltage too! It reads pin A0 as a number\n// from 0 (0 volts) to 1023 (5 volts). Compare it with your multimeter.\n\n#define KNOB_PIN A0\n\nvoid setup() {\n  Serial.begin(9600);   // start talking to the computer\n  Serial.println(\"Turn the knob, then check with your multimeter!\");\n}\n\nvoid loop() {\n  int reading = analogRead(KNOB_PIN);      // a number from 0 to 1023\n  float volts = reading * 5.0 / 1023.0;    // turn it into volts\n\n  Serial.print(\"UNO reading: \");\n  Serial.print(reading);\n  Serial.print(\"   =   \");\n  Serial.print(volts, 2);                  // 2 numbers after the dot\n  Serial.println(\" V\");\n  delay(500);\n}\n"
+  },
+  {
+   "id": "D.2",
+   "title": "Read a datasheet",
+   "icon": "📑",
+   "level": 5,
+   "time": "40 min",
+   "blurb": "Every part has an instruction sheet written by the people who made it. Find the one for the ultrasonic sensor and test whether its promises are true.",
+   "learn": [
+    "What a datasheet is and where to find one",
+    "How to read a pinout, a features list and a timing diagram",
+    "The difference between 'normal' and 'maximum' numbers"
+   ],
+   "parts": [
+    [
+     "uno",
+     1
+    ],
+    [
+     "ultrasonic",
+     1
+    ],
+    [
+     "dupont",
+     4
+    ],
+    [
+     "multimeter",
+     "for one step"
+    ]
+   ],
+   "serial": true,
+   "intro": "A datasheet is a part's instruction sheet, usually a PDF. With a grown-up, search for 'HC-SR04 datasheet' (that's the ultrasonic sensor's real name, printed on the back of it). Most datasheets have the same sections: a list of features on page 1, a pinout drawing that names each pin, a table of numbers (look for MIN, TYP and MAX columns), and sometimes a timing diagram that shows when signals go HIGH and LOW. Your job: find the numbers, then test them like a scientist.",
+   "safety": "Some datasheets have an 'Absolute Maximum Ratings' table. Those numbers are not goals, they're the line where the part breaks. Stay well under them.",
+   "steps": [
+    {
+     "kind": "place",
+     "text": "Datasheet hunt! Open the HC-SR04 datasheet and find these, then write each one down: Working Voltage, Working Current, Max Range, Min Range, Measuring Angle, and Trigger Input Signal."
+    },
+    {
+     "kind": "place",
+     "text": "Find the pinout. It names 4 pins: VCC, Trig, Echo and GND. Check that the same names are printed on your sensor."
+    },
+    {
+     "kind": "place",
+     "text": "Find the timing diagram. It shows a short pulse on Trig, then 8 sound bursts, then a pulse on Echo. The longer the Echo pulse, the farther away the object."
+    },
+    {
+     "kind": "place",
+     "text": "Find the formula that turns the Echo time into distance. One version says: microseconds / 58 = centimeters. That's the one in the code."
+    },
+    {
+     "kind": "wire",
+     "color": "red",
+     "text": "Sensor VCC → UNO 5V.",
+     "pin": "5V",
+     "pin2": null
+    },
+    {
+     "kind": "wire",
+     "color": "yellow",
+     "text": "Sensor Trig → UNO pin 12.",
+     "pin": "D12",
+     "pin2": null
+    },
+    {
+     "kind": "wire",
+     "color": "green",
+     "text": "Sensor Echo → UNO pin 11.",
+     "pin": "D11",
+     "pin2": null
+    },
+    {
+     "kind": "wire",
+     "color": "black",
+     "text": "Sensor GND → UNO GND.",
+     "pin": "GND1",
+     "pin2": null
+    },
+    {
+     "kind": "place",
+     "text": "Upload the code and open the Serial Monitor. Then use your multimeter on DC volts to measure between the sensor's VCC and GND pins. Does it match the datasheet's Working Voltage?"
+    },
+    {
+     "kind": "place",
+     "text": "Test the range: hold a book closer and closer until the numbers go weird. That's the real minimum. Then aim at a far wall and back away. That's the real maximum."
+    },
+    {
+     "kind": "place",
+     "text": "Test the angle: put a book about 50 cm away straight ahead. Slide it sideways slowly until the sensor stops seeing it. Is the cone narrow, like the datasheet says?"
+    }
+   ],
+   "expect": "Your meter shows about 5V on VCC, which matches the datasheet's 5V. The sensor reads well from a few centimeters out to a few meters. Very close up, the numbers get stuck or jump. Past its range, you see 'No echo'. The sensor only sees things in a fairly narrow cone straight ahead, which is what the 15° Measuring Angle means.",
+   "clues": [
+    [
+     "delayMicroseconds(10);",
+     "The datasheet says the Trig pulse must be at least 10 microseconds long. The code does exactly what the datasheet asks."
+    ],
+    [
+     "pulseIn(ECHO_PIN, HIGH, 30000UL);",
+     "Times the Echo pulse from the timing diagram. If no echo comes back within 30,000 microseconds, it gives up and returns 0."
+    ],
+    [
+     "echoTime / 58.0",
+     "The datasheet's formula. Sound goes about 1 cm every 29 microseconds, and it travels there AND back, so 29 × 2 = 58."
+    ]
+   ],
+   "tryit": [
+    "Move the sensor: put Trig on pin 7 and Echo on pin 8, then change the two #define lines to match. It works the same, because the datasheet only asked for digital pins!",
+    "Change delayMicroseconds(10) to delayMicroseconds(2). Does it still work? The datasheet only promises it works at 10 or more. 'Sometimes works' isn't the same as 'promised to work'!",
+    "Try a soft target, like a pillow or a sweater. Does the range get shorter? Datasheets test with flat, hard targets.",
+    "Datasheet hunt #2: look up the SG90 servo's datasheet. What voltage does it want? How much current can it pull? Can a single UNO pin give that much? (Hint: one UNO pin gives about 20 mA.)",
+    "Datasheet hunt #3: look up the 74HC595 chip from project 2.17. Find its pinout and match each pin to the wires you used."
+   ],
+   "fix": [
+    "Can't find the datasheet? Search for the name printed on the part plus the word 'datasheet', and look for a PDF.",
+    "Always 'No echo'? Trig and Echo might be swapped. Check the pinout again.",
+    "Different datasheets give slightly different numbers? That's normal for cheap parts made by many factories. Your tests tell you the truth about YOUR sensor."
+   ],
+   "quiz": {
+    "q": "A datasheet's 'Absolute Maximum Ratings' table says 7 volts. What does that mean?",
+    "options": [
+     "Run it at 7 volts for best results",
+     "Above 7 volts the part can break",
+     "It needs at least 7 volts to work"
+    ],
+    "answer": 1,
+    "why": "Absolute maximum means the danger line, not the goal. Use the normal (TYP) numbers, like 5 volts, and stay well under the maximum."
+   },
+   "code": "// Project D.2: Read a datasheet\n// From the UNO Workshop guide for the ELEGOO UNO R3 kit\n\n// Test the HC-SR04 datasheet's promises:\n//   range 2 cm to 400 cm, a 15 degree \"cone\",\n//   a trigger pulse of 10 microseconds,\n//   and the formula: microseconds / 58 = centimeters\n\n#define TRIG_PIN 12\n#define ECHO_PIN 11\n\nvoid setup() {\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  // The datasheet says: send a HIGH pulse of at least 10 microseconds\n  digitalWrite(TRIG_PIN, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n\n  // Wait up to 30,000 microseconds for the echo (about 5 meters)\n  long echoTime = pulseIn(ECHO_PIN, HIGH, 30000UL);\n\n  if (echoTime == 0) {\n    Serial.println(\"No echo. Out of range?\");\n  } else {\n    float cm = echoTime / 58.0;   // the datasheet's formula\n    Serial.print(\"Echo: \");\n    Serial.print(echoTime);\n    Serial.print(\" microseconds   =   \");\n    Serial.print(cm, 1);\n    Serial.println(\" cm\");\n  }\n  delay(300);\n}\n",
+   "pinguide": {
+    "title": "Which UNO pin do I use?",
+    "lead": "Power and ground are easy. For every other pin, the datasheet tells you what job the pin does. Then you pick an UNO pin that can do that job. Often lots of UNO pins would work, and you just choose one.",
+    "ask": [
+     "Which way does the signal go? Datasheets describe pins from the PART's point of view. 'Input' means the part listens, so the UNO pin must be an OUTPUT. 'Output' means the part talks, so the UNO pin must be an INPUT.",
+     "What kind of signal is it? Just on and off (digital), a voltage that slides up and down (analog), or a special 'language' like I2C or SPI?",
+     "What voltage does it use? If the datasheet says 3.3V, don't connect it to 5V. Some parts get damaged by the UNO's 5V signals too.",
+     "Make the code match! Whatever pin you choose, the code's #define or pin number must use the same one."
+    ],
+    "words": [
+     [
+      "Input or Output",
+      "The direction, from the part's point of view.",
+      "Input → set the UNO pin as OUTPUT. Output → set it as INPUT."
+     ],
+     [
+      "Digital, TTL, logic level, HIGH/LOW",
+      "Just ON or OFF.",
+      "Any digital pin, 2 to 13."
+     ],
+     [
+      "Analog, voltage output, VRx, AO",
+      "A voltage that can be anywhere from 0 to 5V.",
+      "A0 to A5."
+     ],
+     [
+      "PWM",
+      "Very fast on-off flashing, used for dimming and motor speed.",
+      "Only the ~ pins: 3, 5, 6, 9, 10, 11."
+     ],
+     [
+      "SDA and SCL, I2C, TWI, 2-wire",
+      "A 2-wire language that lots of parts can share.",
+      "Always A4 (SDA) and A5 (SCL)."
+     ],
+     [
+      "MOSI, MISO, SCK, plus SS, CS or SDA",
+      "SPI, a fast 4-wire language.",
+      "Always 11 (MOSI), 12 (MISO), 13 (SCK). The select pin is usually 10."
+     ],
+     [
+      "TX and RX, UART, serial",
+      "Talk (TX) and listen (RX).",
+      "Cross them: the part's TX goes to an UNO RX pin. Stay off pins 0 and 1, which the USB cable uses."
+     ],
+     [
+      "INT, IRQ, interrupt",
+      "The part taps the UNO on the shoulder the instant something happens.",
+      "Pin 2 or 3."
+     ],
+     [
+      "A bar over the name, or / ~ # or _N on it (like /RST or CS_N)",
+      "'Active low': the pin does its job when it's LOW, not HIGH.",
+      "Any digital pin. Just remember LOW means 'go'."
+     ]
+    ],
+    "examples": [
+     [
+      "HC-SR04 ultrasonic sensor (this lesson)",
+      "Trig is called a trigger INPUT that takes a 10 µs TTL pulse. Echo is called an OUTPUT.",
+      "Trig: any digital pin set as OUTPUT. Echo: any digital pin set as INPUT. We used 12 and 11, but 7 and 8 work just as well."
+     ],
+     [
+      "Joystick module (project 2.12)",
+      "VRx and VRy give a voltage that changes as you push the stick. SW is a switch that connects to GND when you press it.",
+      "VRx and VRy: analog pins A0 and A1. SW: any digital pin, using INPUT_PULLUP."
+     ],
+     [
+      "DS1307 real time clock (project 2.23)",
+      "The pins are named SDA and SCL, and the datasheet says it talks using an I2C bus.",
+      "SDA to A4 and SCL to A5. No choice here!"
+     ],
+     [
+      "MPU-6050 motion sensor (project 2.14)",
+      "SDA and SCL again (I2C), plus an INT pin, an interrupt output.",
+      "SDA to A4, SCL to A5. If you use INT, put it on pin 2 or 3."
+     ],
+     [
+      "RC522 RFID reader (project 2.16)",
+      "SPI pins: MOSI, MISO, SCK, and SDA (here SDA means 'select', not I2C!). Its supply voltage is 3.3V.",
+      "MOSI 11, MISO 12, SCK 13, SDA 10. RST can be any digital pin. Power it from 3.3V, NOT 5V."
+     ],
+     [
+      "DHT11 temperature sensor (project 2.11)",
+      "One data pin that uses a 'single-bus' digital signal.",
+      "Any digital pin. We used pin 2."
+     ]
+    ]
+   }
   }
  ],
  "libs": {

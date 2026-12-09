@@ -1,6 +1,6 @@
 # UNO Workshop
 
-A kid-friendly, interactive guide to the ELEGOO UNO R3 starter kit: meet the board, learn every part, and build 31 projects with step-by-step wiring and copy-and-paste code.
+A kid-friendly, interactive guide to the ELEGOO UNO R3 starter kit: meet the board, learn every part, and build 31 kit projects plus 2 detective-skill lessons (multimeter and datasheets) with step-by-step wiring and copy-and-paste code.
 
 Open `index.html` in a browser, or publish this folder with GitHub Pages.
 

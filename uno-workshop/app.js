@@ -310,7 +310,7 @@
       <div>
         <h1>Build cool things with your UNO</h1>
         <p class="lead">Learn electronics and coding with your ELEGOO UNO R3 kit, one project at a time. Every project shows the parts, the wires, and the code. Click to copy it, then upload!</p>
-        <div class="row"><a class="btn" href="#/start">Start here</a><a class="btn ghost" href="#/projects">See all 31 projects</a></div>
+        <div class="row"><a class="btn" href="#/start">Start here</a><a class="btn ghost" href="#/projects">See all ${D.lessons.length} projects</a></div>
       </div>
       <div class="boardwrap" id="homeboard">${boardSVG({ explore: true })}
         <div class="bubble" aria-live="polite"><h3>Tap any part of the board</h3><p>Find out what the USB port, the pins, the chip and the little lights do.</p></div>
@@ -320,7 +320,7 @@
     <div class="path">
       <a href="#/start"><h3>Get set up</h3><p>Install Arduino, upload your first program, and learn the breadboard.</p></a>
       <a href="#/parts"><h3>Meet the parts</h3><p>What every piece in your kit is and how it works.</p></a>
-      <a href="#/projects"><h3>Build projects</h3><p>31 projects, from one blinking light to a remote-control motor.</p></a>
+      <a href="#/projects"><h3>Build projects</h3><p>${D.lessons.length} projects, from one blinking light to a remote-control motor.</p></a>
     </div>
     <div class="panel" style="margin-top:22px">
       <h2>Your progress</h2>
@@ -518,7 +518,7 @@ void loop() {
       ${cats.map(([c, n]) => `<button data-f="${c}" aria-pressed="${f === c}">${esc(n)}</button>`).join("")}
     </div>
     <div class="partgrid">
-      ${D.parts.filter((p) => f === "all" || p.cat === f).map((p) => `<a class="partcard" href="#/parts/${p.id}"><span class="ic" aria-hidden="true">${p.icon}</span><span><span class="nm">${esc(p.name)}</span><br><span class="q">${p.qty > 1 ? "You have " + p.qty : "You have 1"}</span></span></a>`).join("")}
+      ${D.parts.filter((p) => f === "all" || p.cat === f).map((p) => `<a class="partcard" href="#/parts/${p.id}"><span class="ic" aria-hidden="true">${p.icon}</span><span><span class="nm">${esc(p.name)}</span><br><span class="q">${p.qty === 0 ? "Not in the kit" : p.qty > 1 ? "You have " + p.qty : "You have 1"}</span></span></a>`).join("")}
     </div>`;
   }
   function pagePart(id) {
@@ -531,7 +531,7 @@ void loop() {
         <div class="big" aria-hidden="true">${p.icon}</div>
         <div>
           <h1>${esc(p.name)}</h1>
-          <p class="muted">In your kit: ${p.qty}</p>
+          <p class="muted">${p.qty === 0 ? "Not in the kit. Borrow one or ask a grown-up to get one." : "In your kit: " + p.qty}</p>
           <p class="lead">${esc(p.what)}</p>
           <div class="facts">
             <div><h3>How it works</h3><p>${esc(p.how)}</p></div>
@@ -544,12 +544,12 @@ void loop() {
     </div>`;
   }
 
-  const LEVELS = ["", "Level 1: lights, buttons and sounds", "Level 2: sensors", "Level 3: motors, chips and screens", "Level 4: bigger builds (part 3)"];
+  const LEVELS = ["", "Level 1: lights, buttons and sounds", "Level 2: sensors", "Level 3: motors, chips and screens", "Level 4: bigger builds (part 3)", "Level 5: detective skills (figure it out yourself)"];
   function pageProjects() {
     const done = D.lessons.filter((l) => store.done[l.id]).length;
     let s = `<h1>Projects</h1><p class="lead">Go in order if you can. Each project teaches something the next one uses. You've finished ${done} of ${D.lessons.length}.</p>
       <div class="meter" aria-hidden="true"><span style="width:${(done / D.lessons.length) * 100}%"></span></div>`;
-    [1, 2, 3, 4].forEach((lv) => {
+    [1, 2, 3, 4, 5].forEach((lv) => {
       const ls = D.lessons.filter((l) => l.level === lv);
       s += `<section class="chapter"><h2>${LEVELS[lv]}</h2><div class="cards">` + ls.map((l) => `
         <a class="pcard ${store.done[l.id] ? "is-done" : ""}" href="#/p/${l.id}">
@@ -604,7 +604,7 @@ void loop() {
     </div>
     <div class="lesson-grid">
       <nav class="toc" aria-label="On this page">
-        <a href="#parts-${l.id}">🧺 Parts</a><a href="#wire-${l.id}">🔌 Wiring</a><a href="#code-${l.id}">💻 Code</a><a href="#test-${l.id}">👀 Test it</a><a href="#more-${l.id}">🚀 Try this</a><a href="#quiz-${l.id}">❓ Quiz</a>
+        <a href="#parts-${l.id}">🧺 Parts</a><a href="#wire-${l.id}">🔌 Wiring</a>${l.pinguide ? `<a href="#pins-${l.id}">📌 Which pin?</a>` : ""}<a href="#code-${l.id}">💻 Code</a><a href="#test-${l.id}">👀 Test it</a><a href="#more-${l.id}">🚀 Try this</a><a href="#quiz-${l.id}">❓ Quiz</a>
       </nav>
       <div>
         <div class="panel"><h2>You'll learn</h2><ul>${l.learn.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
@@ -618,6 +618,14 @@ void loop() {
           <p class="muted">Tap a step when it's done. The colored bar shows which wire color to use.</p>
           <ol class="steps">${steps}</ol>
         </div>
+        ${l.pinguide ? (() => { const g = l.pinguide; return `<div class="panel" id="pins-${l.id}">
+          <h2>${esc(g.title)}</h2><p class="lead">${esc(g.lead)}</p>
+          <h3>Ask these questions</h3><ol>${g.ask.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+          <h3 style="margin-top:20px">Words to look for in a datasheet</h3>
+          <div class="clues">${g.words.map(([w, m, u]) => `<div class="clue"><b>${esc(w)}</b><span>${esc(m)}</span><span><b>UNO pin:</b> ${esc(u)}</span></div>`).join("")}</div>
+          <h3 style="margin-top:20px">Real examples from your kit</h3>
+          <div class="clues">${g.examples.map(([part, says, use]) => `<div class="clue"><b>${esc(part)}</b><span><b>Datasheet:</b> ${esc(says)}</span><span><b>So use:</b> ${esc(use)}</span></div>`).join("")}</div>
+        </div>`; })() : ""}
         <div class="panel" id="code-${l.id}">
           <h2>The code</h2>
           ${libBox}
